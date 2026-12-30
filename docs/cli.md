@@ -1,5 +1,7 @@
 # CLI reference
 
+For ouput fault_, run `fault` or its compatibility alias `missedcase`. Use [evaluate](VERIFICATION.md) for independent checks. The upstream reference follows.
+
 Use Node.js 24.12 or later. Run from a trusted Git root unless using a standalone plan with `matrix`, `stateful` or `metamorphic`. Examples use the local binary from the [installed tarball](../README.md). If your shell lacks `node_modules/.bin` on its path, replace `missedcase` with `node node_modules/missedcase/dist/cli.js`. Use `--version` or `--help` to inspect your installation.
 
 ```sh

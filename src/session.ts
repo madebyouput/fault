@@ -47,17 +47,20 @@ const workerPath = fileURLToPath(
   new URL(import.meta.url.endsWith(".ts") ? "../dist/worker.js" : "./worker.js", import.meta.url),
 );
 
-// The built-in permission model limits accidental writes in pure probes. It is not a sandbox.
-function workerArgs(cwd: string, root: string, deps: string, coverage: boolean) {
+export function workerReadRoots() {
   const libs = ["fast-check", "zod"].map((name) => {
     const path = fileURLToPath(import.meta.resolve(name));
     const end = path.lastIndexOf("node_modules");
     return end < 0 ? dirname(path) : path.slice(0, end + "node_modules".length);
   });
+  return [dirname(workerPath), ...libs];
+}
+
+// The built-in permission model limits accidental writes in pure probes. It is not a sandbox.
+function workerArgs(cwd: string, root: string, deps: string, coverage: boolean) {
   const allowed = new Set([
     cwd,
-    dirname(workerPath),
-    ...libs,
+    ...workerReadRoots(),
     ...(deps === "local" ? [join(root, "node_modules")] : []),
   ]);
   return [

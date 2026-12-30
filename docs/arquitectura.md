@@ -1,4 +1,4 @@
-> Historical design note in Spanish. For the implemented architecture, see [How a check works](architecture.md).
+> Historical design note in Spanish. For the implemented architecture, see [How a check works](ARCHITECTURE.md).
 
 # Arquitectura y evidencia
 

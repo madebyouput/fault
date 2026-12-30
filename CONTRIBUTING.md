@@ -1,4 +1,4 @@
-# Contributing to MissedCase
+# Contributing to ouput fault_
 
 A small reproducible case is the most useful starting point. Include the rule, two revisions or a synthetic fixture, the expected observation and a passing control. Use public or invented data. For private reports see [Security](SECURITY.md).
 

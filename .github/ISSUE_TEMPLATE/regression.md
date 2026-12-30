@@ -14,4 +14,4 @@ Include a synthetic fixture or public commits, a control and the exact CLI argum
 
 ## Observation
 
-What did MissedCase report? Include the version, OS, Node and Git versions. Remove private values, credentials and paths. Use private reporting for security concerns.
+What did ouput fault_ report? Include the version, OS, Node and Git versions. Remove private values, credentials and paths. Use private reporting for security concerns.

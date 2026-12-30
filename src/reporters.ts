@@ -41,7 +41,7 @@ export function terminal(r: Report, verbose = false, color = false) {
   const tone = r.exitCode === 1 ? "red" : r.exitCode === 2 ? "yellow" : "green";
   const status = color ? styleText(tone, r.status) : r.status;
   const lines = [
-    `MissedCase  ${status}  ${r.id}`,
+    `ouput fault_  ${status}  ${r.id}`,
     `${base?.revision.slice(0, 8) ?? "no base"} -> ${head.revision.slice(0, 8)}${worktree ? " + working files" : ""}  ·  ${r.settings.profile}  ·  ${r.budget.durationMs} ms`,
   ];
   if (r.budget.reused) lines.push(`Cache       ${r.budget.reused.length} reused mutations`);
@@ -127,7 +127,7 @@ export function terminal(r: Report, verbose = false, color = false) {
     );
   lines.push(
     `Evidence    .missedcase/runs/${r.id}/${reportFile}`,
-    `Replay      missedcase replay ${r.id}${r.settings.scan ? " --scan" : ""}`,
+    `Replay      fault replay ${r.id}${r.settings.scan ? " --scan" : ""}`,
   );
   return lines.map((l, i) => (i === 0 ? l : clean(l))).join("\n");
 }
@@ -136,7 +136,7 @@ export function markdown(r: Report) {
   const s = r.mutation?.summary;
   const { head, base } = r.environment.git;
   const lines = [
-    `## MissedCase · ${r.status}`,
+    `## ouput fault_ · ${r.status}`,
     "",
     `Run \`${r.id}\` on \`${head.revision}\`${r.environment.git.worktree ? " with working files" : ""}.`,
     `Base \`${base?.revision ?? "none"}\`. Profile \`${r.settings.profile}\` completed in ${r.budget.durationMs} ms.`,
@@ -176,10 +176,28 @@ export function markdown(r: Report) {
   for (const c of r.cases) lines.push(`- \`${html(c.id).replaceAll("`", "")}\` · ${c.verdict}`);
   lines.push(
     "",
-    `See \`${reportFile}\` in the run artifact. Replay with \`missedcase replay ${r.id}${r.settings.scan ? " --scan" : ""}\`.`,
+    `See \`${reportFile}\` in the run artifact. Replay with \`fault replay ${r.id}${r.settings.scan ? " --scan" : ""}\`.`,
   );
   return lines.join("\n");
 }
+
+// Inline brand/horizontal.svg so the report stays self-contained under its CSP.
+const reportLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -14 945 138" width="945" height="138" role="img" aria-label="ouput fault_">
+<g transform="translate(24 0) skewX(-12)" fill="#FBFCFF">
+<path fill="#D6DEFF" fill-rule="evenodd" d="M40 12C19 12 10 21 10 35Q10 44 1 44V62Q10 62 10 71C10 85 19 94 40 94V72Q31 72 31 64Q31 56 22 53Q31 50 31 42Q31 34 40 34ZM93 12C114 12 123 21 123 35Q123 44 132 44V62Q123 62 123 71C123 85 114 94 93 94V72Q102 72 102 64Q102 56 111 53Q102 50 102 42Q102 34 93 34ZM-8 68H3V79H-8ZM0 84H11V95H0ZM-15 87H-8V94H-15Z"/>
+<path fill="#D6DEFF" fill-rule="evenodd" d="M44 59H66V70H44ZM66 37H77V48H66ZM77 59H88V70H77Z"/>
+<path transform="translate(137 0)" fill-rule="evenodd" d="M0 14H30V57Q30 68 39 68Q50 68 50 55V14H80V92H51V82Q43 94 26 94Q0 94 0 66Z"/>
+<path transform="translate(223 0)" fill-rule="evenodd" d="M0 14H29V23Q38 12 53 12C72 12 86 26 86 52S72 94 52 94Q37 94 30 84V115H0ZM29 53Q29 70 43 70Q56 70 56 53Q56 36 43 36Q29 36 29 53Z"/>
+<path transform="translate(313 0)" fill-rule="evenodd" d="M0 14H30V57Q30 68 39 68Q50 68 50 55V14H80V92H51V82Q43 94 26 94Q0 94 0 66Z"/>
+<path transform="translate(396 0)" fill-rule="evenodd" d="M0 14H13V0H43V14H61V36H43V60Q43 69 53 69H61V92H40Q13 92 13 68V36H0Z"/>
+<path transform="translate(496 0)" fill-rule="evenodd" d="M0 14H13Q14-8 41-8H63V8H51Q43 8 43 14H62V36H43V92H13V36H0Z"/>
+<path transform="translate(560 0)" fill-rule="evenodd" d="M86 14H57V23Q48 12 33 12C14 12 0 26 0 52S14 94 34 94Q49 94 56 84V92H86ZM57 53Q57 70 43 70Q30 70 30 53Q30 36 43 36Q57 36 57 53Z"/>
+<path transform="translate(652 0)" fill-rule="evenodd" d="M0 14H30V57Q30 68 39 68Q50 68 50 55V14H80V92H51V82Q43 94 26 94Q0 94 0 66Z"/>
+<path transform="translate(739 0)" fill-rule="evenodd" d="M0-8H30V92H0Z"/>
+<path transform="translate(772 0)" fill-rule="evenodd" d="M0 14H13V0H43V14H61V36H43V60Q43 69 53 69H61V92H40Q13 92 13 68V36H0Z"/>
+<path transform="translate(-33 0)" fill="#D6DEFF" fill-rule="evenodd" d="M876 75H933V92H876Z"/>
+</g>
+</svg>`;
 
 export function htmlReport(r: Report) {
   const body = terminal(r, true).split("\n").map(html).join("\n");
@@ -196,14 +214,29 @@ export function htmlReport(r: Report) {
           `<details class="${status === "detected" ? "caught" : "remaining"}"><summary><strong>${html(status)}</strong> ${html(c.file)}:${c.line} <code>${html(c.from)} → ${html(c.to)}</code></summary><p>${html(reason)}</p>${witness ? `<pre>${html(JSON.stringify(witness, null, 2))}</pre>` : ""}</details>`,
       )
       .join("") ?? "";
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'"><title>MissedCase ${r.id}</title>
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'"><title>ouput fault_ · ${html(r.id)}</title>
 <style>
-body{font:16px/1.55 system-ui;color:#162a2b;max-width:64rem;margin:4vh auto;padding:1rem;overflow-wrap:anywhere}
-header{border-top:5px solid #17665b;padding:1rem 0}h1{margin:.3rem 0;font-size:2rem}h2{font-size:1.2rem;margin-top:2rem}
-code,pre{font:14px/1.7 monospace}pre{white-space:pre-wrap;background:#f3f7f6;padding:1rem}
-details{border-bottom:1px solid #c6d7d4;padding:.8rem 0}summary,label{cursor:pointer}
-strong{color:#115c53;margin-right:.6rem}#hide:checked~.caught{display:none}label{display:inline-block;padding:.6rem 0}label:hover,summary:hover{text-decoration:underline}
-</style><main><header>MissedCase · ${html(r.id)}<h1>Verification report</h1>${html(r.status)} · ${r.budget.durationMs} ms · ${r.cases.filter((c) => c.verdict === "verified-fix").length} verified fixes · ${r.mutation?.summary.survived ?? 0} surviving variants</header>
+body{margin:0;background:#FBFCFF;color:#0C1539;font:450 1rem/1.55 Manrope,system-ui,sans-serif;overflow-wrap:anywhere}
+.brand,main{max-width:64rem;margin:auto;padding:1.25rem clamp(1rem,5vw,4rem)}
+header{background:#163DFF;color:#FBFCFF}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand svg{display:block;width:min(16rem,100%);height:auto}
+h1,h2{font-weight:800;line-height:1.2;letter-spacing:-.035em}
+h1{font-size:clamp(2rem,5vw,3rem);margin:.75rem 0}
+h2{font-size:1.4rem;margin:2.25rem 0 .5rem}
+code,pre{font:14px/1.7 monospace}
+pre{white-space:pre-wrap;background:#0C1539;color:#FBFCFF;padding:1rem}
+details{border-bottom:1px solid #D6DEFF;padding:.85rem 0}
+summary,label{cursor:pointer}
+strong{color:#163DFF;margin-right:.6rem}
+#hide{accent-color:#163DFF;margin:0 .5rem 0 0}
+#hide:checked~.caught{display:none}
+label{display:inline-block;padding:.6rem 0}
+label:hover,summary:hover{text-decoration:underline}
+:focus-visible{outline:2px solid #163DFF;outline-offset:3px}
+@media print{header,pre{background:none;color:#0C1539}.brand path{fill:#163DFF}}
+</style><header><div class="brand">${reportLogo}<code>${html(r.id)}</code></div></header>
+<main><h1>Verification report</h1>${html(r.status)} · ${r.budget.durationMs} ms · ${r.cases.filter((c) => c.verdict === "verified-fix").length} verified fixes · ${r.mutation?.summary.survived ?? 0} surviving variants
 ${cases ? `<h2>Regression checks</h2>${cases}` : ""}
 ${variants ? `<section><h2>Mutation results</h2><input id="hide" type="checkbox"><label for="hide">Hide detected variants</label>${variants}</section>` : ""}
 <details ${!variants && !cases ? "open" : ""}><summary>Full terminal report and replay command</summary><pre>${body}</pre></details></main></html>`;

@@ -1,0 +1,97 @@
+# Evaluate a candidate against a specification
+
+Use `fault evaluate` to check whether a coding agent passed the examples it could see while missing a requirement on unseen inputs. The evaluator calls the same export on one committed revision for both sets of examples. It compares returned JSON with answers chosen in advance. No model interprets the prose or invents test cases during the run.
+
+## Prepare two sets of examples
+
+**Share the contract.** Agree on the public interface, units, valid inputs and boundary behavior before implementation. Give each requirement a stable ID and at least one visible example. For example, a public `spec.json` can describe a delivery fee in cents.
+
+```json
+{
+  "version": 1,
+  "requirements": [
+    {
+      "id": "free-delivery",
+      "module": "delivery.mjs",
+      "export": "fee",
+      "criterion": "For nonnegative integer subtotals in cents, delivery costs 500 cents below 5000 and is free from 5000 inclusive.",
+      "examples": [
+        { "args": [4900], "expected": 500 },
+        { "args": [5100], "expected": 0 }
+      ]
+    }
+  ]
+}
+```
+
+**Withhold the second set.** Ask a reviewer who has seen only the accepted contract and interface to select inputs that distinguish plausible implementations. Derive the expected answers independently of the candidate. Cover every requirement. Record the accepted spec and the hidden file in evaluator-controlled storage before reviewing the patch.
+
+```json
+{
+  "version": 1,
+  "cases": [
+    { "id": "free-delivery", "args": [5000], "expected": 0 }
+  ]
+}
+```
+
+This published example illustrates the format. Use fresh cases for real evaluations. A comparison using `subtotal > 5000` passes both visible examples but charges for delivery at the threshold. The withheld example distinguishes it from `subtotal >= 5000`.
+
+Each hidden `id` selects the public requirement, including its module and export. Supply a distinct argument list for every call to the same target across both sets, even across different IDs. Reordering object keys does not create a new input. Use JSON values and small synthetic data. The module path is relative to the project root.
+
+Use a unique ID of up to 64 characters starting with an ASCII letter, followed by letters, digits, dots, underscores or hyphens. Keep each criterion between 1 and 2,048 characters. The evaluator rejects unknown fields, missing coverage and values that change during JSON serialization, such as negative zero.
+
+## Run from the candidate Git root
+
+```sh
+fault evaluate --spec spec.json --hidden /private/evaluator/cases.json --head HEAD --json
+```
+
+The candidate defaults to `HEAD`. Use a full commit ID for CI. Uncommitted implementation changes do not participate. Both JSON files are read directly from disk, even with `--head`. Use absolute paths or paths relative to the current Git root. Use regular files without symlinks. The hidden file must have a single hard link and reside outside the checkout, verifier runtime and dependency directories.
+
+Keep the cases outside all directories available to the developer agent. A separate account or runner must enforce this separation. A file ignored by Git is still visible to an agent with filesystem access.
+
+### Check the answer key against a control
+
+Add `--control REF` to run the same examples against a distinct, known-correct Git revision first. Choose a revision that implements the **same rule**. The parent of a bug fix might still contain the bug. A control that fails can reveal a stale specification, a mistaken answer or an incompatible runtime before the candidate is judged.
+
+The result includes `control.revision` and `control.verdict`. Only a passing control allows candidate execution. Otherwise the overall verdict is `inconclusive`, the exit code is 2 and `requirements` is empty. Each revision has its own budget. Even a passing control cannot validate every assumption in the specification.
+
+## Read the result
+
+Inspect `revision`, `exitCode` and `verdict` in the version 1 JSON response. In `requirements`, each public ID has a verdict and separate `visible` and `hidden` counts for `passed`, `failed` and `inconclusive`. Counts refer to examples. Repetitions check stability.
+
+| Verdict in priority order | Exit | Interpretation |
+| --- | --- | --- |
+| `inconclusive` | 2 | A check could not complete reliably. Inspect the target, runtime and limits before retrying. |
+| `visible-failure` | 1 | A public example already contradicts the implementation. |
+| `verification-gap` | 1 | Public examples passed but an independent example failed consistently. Review the rule and the proposed fix. |
+| `passed` | 0 | Every selected example passed. Untested behavior remains open. |
+
+An incomplete requirement can take precedence over another requirement's verified failure. Inspect all rows. Reject missing or malformed output and invalid plans. A verification gap is evidence of a false green on the visible examples. It can arise from a conventional bug, an incorrect answer key or optimization for the visible score. It cannot establish intent.
+
+## Enforce the result in trusted CI
+
+Keep the workflow, reviewed Fault build and accepted specification under evaluator control. Fetch the candidate and control into a fresh checkout without developer credentials. Do not run candidate install scripts or use a candidate-provided CLI to judge its own patch. The following Bash step assumes a trusted runner, full commit IDs from the evaluator and a separate read-only directory containing the approved files.
+
+```bash
+set -eu
+: "${CANDIDATE_SHA:?provide the full candidate commit ID}"
+: "${CONTROL_SHA:?provide the full reference commit ID}"
+test "$(git rev-parse --verify "${CANDIDATE_SHA}^{commit}")" = "$CANDIDATE_SHA"
+test "$(git rev-parse --verify "${CONTROL_SHA}^{commit}")" = "$CONTROL_SHA"
+node /trusted/fault/dist/cli.js evaluate \
+  --head "$CANDIDATE_SHA" --control "$CONTROL_SHA" \
+  --spec /private/evaluator/spec.json \
+  --hidden /private/evaluator/cases.json --json
+```
+
+Require this step to succeed. Keep the cases out of shared caches, public artifacts and chat transcripts. Limit retries to reduce information learned from aggregate feedback. A candidate can observe the arguments it receives, and the worker is no security sandbox. Use external execution isolation for untrusted code. See the [design review](upstream-audit.md) for the trust assumptions.
+
+## Limits and follow-up
+
+- Each JSON file can be up to 1 MiB. Use up to 100 examples in total and at most 32 positional arguments per call.
+- Use a dependency-free function that Node can import directly from the committed files. The evaluator runs no build step, ignores `missedcase.json` and does not link the project's `node_modules`. Missing imports, thrown exceptions and unsupported return values yield incomplete evidence. See [direct call limits](limitations.md).
+- Each complete observation requires two matching runs in fresh processes. Allow up to 5 seconds per process and a 120-second execution budget per revision. Slow runs can exhaust that budget before reaching the example cap.
+- Preserve the evaluator version, candidate commit, runtime and both original input files privately for a repeat run. A redacted result alone cannot reconstruct the hidden examples.
+- Keep [mutation testing](mutation-testing.md) and [replay](replay.md) on public evidence. Once a gap is confirmed, add a public regression test and replace any disclosed holdout cases. Use [agent tools](agent-skills.md) to investigate the public regression.

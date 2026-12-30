@@ -36,7 +36,7 @@ export async function withCopy<T>(
       ...snapshot.files,
       ...overlay,
     ])) {
-      if (!portable(name) || /^node_modules(?:\/|$)/i.test(name))
+      if (!portable(name) || /^(?:node_modules|\.missedcase-runtime)(?:\/|$)/i.test(name))
         throw new Error("Invalid path in snapshot. Use regular project files.");
       const file = join(cwd, name);
       const dir = dirname(file);

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="ouput fault_">
+<rect width="160" height="160" rx="30" fill="#163DFF"/><g transform="translate(24 27) skewX(-12) translate(4)">
+<path fill="#FBFCFF" fill-rule="evenodd" d="M40 12C19 12 10 21 10 35Q10 44 1 44V62Q10 62 10 71C10 85 19 94 40 94V72Q31 72 31 64Q31 56 22 53Q31 50 31 42Q31 34 40 34ZM93 12C114 12 123 21 123 35Q123 44 132 44V62Q123 62 123 71C123 85 114 94 93 94V72Q102 72 102 64Q102 56 111 53Q102 50 102 42Q102 34 93 34Z"/>
+<path fill="#D6DEFF" fill-rule="evenodd" d="M44 59H66V70H44ZM66 37H77V48H66ZM77 59H88V70H77Z"/>
+</g>
+</svg>

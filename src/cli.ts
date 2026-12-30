@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { type Limits, limitsSchema, profileSchema } from "./budget.js";
 import { configFile, configSchema, init, loadConfig } from "./config.js";
 import { check, type Options } from "./engine.js";
+import { evaluate } from "./evaluate.js";
 import { generate } from "./generate.js";
 import { git, revision } from "./git.js";
 import { history, learn } from "./history.js";
@@ -34,9 +35,13 @@ import { scanPlan } from "./scan.js";
 import { stateful } from "./stateful.js";
 import { runVisual } from "./visual.js";
 
-const help = `MissedCase ${version}   Verify what the tests would catch.
+const help = `ouput fault_ ${version}   Passing tests is not proof.
 
-Usage   missedcase <command> [options]
+Usage   fault <command> [options]   (alias: missedcase)
+
+  evaluate --spec FILE --hidden FILE [--head REF] [--control REF]
+                           Compare visible and held-out examples on a Git commit
+                           Use an external hidden file and optional known-good control
 
   init                     Create a new missedcase.json without overwriting
   matrix --config FILE     Check independent combinations without Git
@@ -83,7 +88,8 @@ Check options
 Other options
   --config FILE  --json  --verbose  --no-color  --version  --help
 
-Only run trusted projects. MissedCase executes local tests and dependencies.`;
+Only run trusted projects. Fault executes project code.
+Use a separate evaluator for hidden examples. See docs/VERIFICATION.md.`;
 
 const flag = { type: "boolean" } as const;
 const value = { type: "string" } as const;
@@ -94,6 +100,9 @@ const options = {
   verbose: flag,
   "no-color": flag,
   config: value,
+  spec: value,
+  hidden: value,
+  control: value,
   profile: value,
   base: value,
   head: value,
@@ -121,6 +130,7 @@ const options = {
 const checkFlags =
   "profile base head worktree diff timeout max-mutants max-processes max-iterations repetitions seed strategy min-score ci incremental";
 const allowed: Record<string, string> = {
+  evaluate: "spec hidden head control",
   init: "config",
   matrix: "config",
   stateful: "config",
@@ -150,7 +160,7 @@ function parse(args: string[]) {
   try {
     return parseArgs({ args, options, strict: true, allowPositionals: true });
   } catch {
-    throw new Error("Unknown option or missing value. Run missedcase --help for supported flags.");
+    throw new Error("Unknown option or missing value. Run fault --help for supported flags.");
   }
 }
 type Flags = ReturnType<typeof parse>["values"];
@@ -318,19 +328,46 @@ async function cli(args: string[]) {
     return 0;
   }
   if (!Object.hasOwn(allowed, cmd))
-    throw new Error("Unknown command. Run missedcase --help to see available commands.");
+    throw new Error("Unknown command. Run fault --help to see available commands.");
   for (const key of Object.keys(v))
     if (!["json", "no-color", "verbose", ...(allowed[cmd] ?? "").split(" ")].includes(key))
-      throw new Error(`--${key} is not valid for ${cmd}. Run missedcase --help.`);
+      throw new Error(`--${key} is not valid for ${cmd}. Run fault --help.`);
   if (
     (["replay", "generate", "post-review"].includes(cmd) && rest.length !== 1) ||
     (cmd === "report" && rest.length > 1) ||
     (!["replay", "generate", "report", "memory", "post-review"].includes(cmd) && rest.length)
   )
-    throw new Error(`Unexpected arguments for ${cmd}. Run missedcase --help for usage.`);
+    throw new Error(`Unexpected arguments for ${cmd}. Run fault --help for usage.`);
   const file = v.config ?? configFile;
   if (!projectFile(file)) throw new Error("Choose a project-relative JSON configuration path.");
   switch (cmd) {
+    case "evaluate": {
+      if (!v.spec || !v.hidden)
+        throw new Error("Provide --spec FILE and --hidden FILE from the evaluator environment.");
+      const result = await evaluate(root, v.spec, v.hidden, v.head, v.control);
+      if (v.json) print(result);
+      else {
+        console.log(`ouput fault_  ${result.verdict}  ${result.revision.slice(0, 12)}`);
+        if (result.control) {
+          console.log(
+            `Control     ${result.control.verdict}  ${result.control.revision.slice(0, 12)}`,
+          );
+          if (result.control.verdict !== "passed")
+            console.log("Candidate skipped. Review the control and the expected answers.");
+        }
+        for (const { id, verdict, visible, hidden } of result.requirements) {
+          const summary = (counts: typeof visible) =>
+            `${counts.passed}/${counts.passed + counts.failed + counts.inconclusive} passed` +
+            (counts.inconclusive ? `, ${counts.inconclusive} inconclusive` : "");
+          console.log(`${id}  ${verdict}  visible ${summary(visible)}  hidden ${summary(hidden)}`);
+        }
+        if (result.requirements.some((row) => row.verdict === "verification-gap"))
+          console.log(
+            "Visible examples missed a discrepancy. Review the rule before inferring intent.",
+          );
+      }
+      return result.exitCode;
+    }
     case "mcp":
       await serve(root);
       return 0;
@@ -583,7 +620,7 @@ try {
   } else {
     if (process.argv.includes("--json"))
       console.log(JSON.stringify({ error: message, exitCode: 2 }));
-    else console.error(`MissedCase  ${message}`);
+    else console.error(`ouput fault_  ${message}`);
     process.exitCode = 2;
   }
 }

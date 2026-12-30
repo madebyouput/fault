@@ -1,4 +1,8 @@
-# How a check works
+# Architecture of ouput fault_
+
+The [audit](upstream-audit.md) maps the upstream execution path. The [independent evaluator](VERIFICATION.md) reads a reviewer plan and external examples, observes one candidate commit in fresh workers and checks equality in the controller. Public verification retains the original evidence and replay formats.
+
+## How a check works
 
 MissedCase connects an explicit requirement to repeatable observations. The local CLI coordinates Git, Node processes and JSON reports. An agent can propose a test through the [skill](agent-skills.md), but a check needs no model or API key.
 

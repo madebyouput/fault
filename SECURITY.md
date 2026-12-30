@@ -1,6 +1,6 @@
 # Security policy
 
-MissedCase is designed for **trusted repositories**. Only the latest stable release receives fixes. Report a suspected security issue through [private vulnerability reporting](https://github.com/DevModee/missedcase/security/advisories/new). Include the version, platform and a minimal synthetic example. Avoid public issues for sensitive reports. Never send credentials, real customer inputs or raw reports.
+ouput fault_ is designed for **trusted repositories**. During development, fixes target the main branch. Report a suspected security issue through [private vulnerability reporting](https://github.com/madebyouput/fault/security/advisories/new). Include the version, platform and a minimal synthetic example. Avoid public issues for sensitive reports. Never send credentials, real customer inputs or raw reports.
 
 ## Execution boundary
 
