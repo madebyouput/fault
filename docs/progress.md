@@ -20,3 +20,9 @@ Added matrix-based reviewer generation without source access, private replay, pu
 Verified the [benchmark](BENCHMARKS.md) summaries against recorded trials and exercised the built CLI with one additional repeat. The node:test controls found one of four defects. Both engines found three. Prioritization brought known survivors forward on an unchanged tree and did not add detections. The follow-up cache experiment reduced launches from eight to two on identical inputs, then reused zero mutants on changed code.
 
 MCP, the action and VS Code passed focused local checks. Independent review identified three ambiguous cases. Generation now checks visible examples across IDs, a stale named detector cannot inherit priority, and dynamic import calls invalidate conservatively. See [integration limits](integrations.md).
+
+## 5 - Development package and handoff
+
+Windows x64, Node 26.7.0, npm 11.19.0. The full `npm run verify` with `MISSEDCASE_VISUAL_TESTS=1` passed lint, type checking, build and 193 tests in 38 files with zero skips. The installed archive exercised both binary names and the demo. The VS Code smoke test passed. A public check on `90c8c0b` against its parent produced `MC-CC977DFBD7C4185AB1E2` locally and replay matched. That check had no applicable changed mutations. Run IDs depend on the environment. Verified the repository-relative links in the documentation.
+
+The package remains a development build. Native client sessions and hostile-code isolation are outside these test results. Read [next steps](../ROADMAP.md) before expanding the claims.

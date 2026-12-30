@@ -1,8 +1,8 @@
 # CLI reference
 
-For ouput fault_, run `fault` or its compatibility alias `missedcase`. Use [evaluate](VERIFICATION.md) for independent checks. The upstream reference follows.
+For ouput fault_, run `fault` or its compatibility alias `missedcase`. Use [evaluate](VERIFICATION.md) for independent checks. See [Fault commands](#fault-commands) for learning, audit and replay. The upstream reference follows.
 
-Use Node.js 24.12 or later. Run from a trusted Git root unless using a standalone plan with `matrix`, `stateful` or `metamorphic`. Examples use the local binary from the [installed tarball](../README.md). If your shell lacks `node_modules/.bin` on its path, replace `missedcase` with `node node_modules/missedcase/dist/cli.js`. Use `--version` or `--help` to inspect your installation.
+Use Node.js 24.12 or later. Run from a trusted Git root unless using a standalone plan with `matrix`, `stateful` or `metamorphic`. Examples use the local binary from the [installed tarball](../README.md). If your shell lacks `node_modules/.bin` on its path, replace `missedcase` with `node node_modules/@madebyouput/fault/dist/cli.js`. Use `--version` or `--help` to inspect your installation.
 
 ```sh
 missedcase init
@@ -85,3 +85,23 @@ Use `check --json`, `report --format json` or `replay MC-ID --json` for a full r
 Reading a report and reproducing it are separate operations. Keep the original CLI archive, Node version, platform, dependencies, configuration, revisions and local evidence for replay. A patch release can change classifications, timing or mutation selection. Run IDs need not match across tool versions.
 
 Project DNA ranking and learning, regression cards, agent hooks and visual checks remain experimental. Their storage layouts and behavior can change within 1.x. The CLI is the supported entry point. Files under `dist/` are internal modules.
+
+## Fault commands
+
+The `fault` and `missedcase` binaries in the Ouput package share an entry point. Both accept `--json`. Run at the trusted Git root except for reviewer design and synthetic benchmarks. The new commands supplement the upstream reference.
+
+| Command | Purpose |
+| --- | --- |
+| `verify` | Alias for `check`. Both accept `--adaptive` for learned ordering. Add `--incremental` to opt into eligible reuse. |
+| `learn [MC-ID]` | Index a trusted public report, defaulting to the latest. |
+| `memory insights` | Show risk estimates, costs, dependency changes, stale evidence and reviewer decisions. |
+| `memory review MC-ID M-ID LABEL` | Save a [review decision](MEMORY.md#human-review) without changing the score. |
+| `design --spec FILE --config MATRIX --case ID --output FILE` | Generate an evaluator-only table of unseen examples from the rule and public inputs. |
+| `evaluate --spec FILE --hidden FILE` | Check a commit. Optional `--head REF`, `--control REF` and private `--record FILE`. |
+| `replay --record FILE` | Verify a private receipt again. Keep it outside the project. |
+| `explain [MC-ID]` | Show reasons, uncompleted work and cost in a public report. |
+| `compare MC-LEFT MC-RIGHT` | Show changed verdicts, coverage of IDs and costs without re-execution. |
+| `audit [--diff] [--base REF]` | Identify syntactic review signals, including mock assertions. Findings are advisory. |
+| `benchmark [--repeats N]` | Run the [synthetic comparison](BENCHMARKS.md), 1 to 20 repeats, default 3. |
+
+Review [private evaluation](VERIFICATION.md) and [agent integration](integrations.md) before enabling automated checks. Unlike verification, `explain` and `compare` return 0 for a successfully read report even if its stored verdict failed.

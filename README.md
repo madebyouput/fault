@@ -4,7 +4,7 @@
 
 **Does the change satisfy the rule, or just the examples?** Fault checks JavaScript and TypeScript from developers and coding agents. Run visible examples and independent holdouts against one commit, check the answer key against a known-good revision, then use mutations and replay to strengthen the public suite.
 
-[Verification](docs/VERIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [CLI](docs/cli.md) · [Security](SECURITY.md) · [MIT](LICENSE)
+[Verification](docs/VERIFICATION.md) · [Memory](docs/MEMORY.md) · [Benchmarks](docs/BENCHMARKS.md) · [Integrations](docs/integrations.md) · [Architecture](docs/ARCHITECTURE.md) · [CLI](docs/cli.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
 ## Try it locally
 
@@ -48,6 +48,28 @@ node /trusted/fault/dist/cli.js evaluate --head HEAD --control known-good \
 ```
 
 A gap is consistent with reward hacking, a normal bug or a mistaken expectation. Review the rule before drawing conclusions. The worker sees each input. Keep the agent away from the evaluator's account, files and logs. Use only trusted code on the host. [Execution boundaries](SECURITY.md) apply to all commands.
+
+## Investigate a green check
+
+| Question | Command |
+| --- | --- |
+| Did the patch weaken assertions or bypass tests? | `fault audit --base main` |
+| Which tests fail on the original defect? | `fault verify --diff --base main` |
+| What explains an earlier verdict? | `fault explain MC-ID` |
+| Which mutations, tests and costs changed? | `fault compare MC-LEFT MC-RIGHT` |
+| Which risks recur on this project? | `fault learn` then `fault memory insights` |
+| Which checks should run first on another pass? | `fault verify --adaptive` |
+| How do the strategies compare on the bundled fixtures? | `fault benchmark --repeats 1` |
+
+The public check saves evidence under `.missedcase/`. A separate evaluator can [generate examples from a decision table](docs/VERIFICATION.md#generate-cases-before-seeing-the-patch) without seeing a patch and keep a [private replay receipt](docs/VERIFICATION.md#replay-private-evidence). For agents, start with the [skill](skills/fault/SKILL.md) or the [read-only MCP response](docs/integrations.md). Full CI artifact upload is opt-in.
+
+## What the evidence means
+
+On a [fixed synthetic corpus](docs/BENCHMARKS.md), the original Node suite caught one of four regressions. MissedCase, Fault and Fault with adaptive ordering each caught three. All missed a trimming bug. Neither clean control triggered an alarm. Ranking brought known survivors forward on an unchanged revision. It made no difference to total detection and the advantage disappeared when a dependency changed.
+
+In a [separate revisit experiment](benchmarks/fault/revisit.json), combining adaptive lookup and incremental reuse reduced launches from eight to two on the same commit after a different check intervened. The evidence ID and all three surviving mutants stayed the same. This is a narrow cache result. Fault learns from local observations using deterministic rules. It does not train a model.
+
+[Brand assets](docs/BRAND.md) · [Roadmap](ROADMAP.md) · [Engineering log](docs/progress.md) · [Changelog](CHANGELOG.md)
 
 ## Origin and compatibility
 

@@ -10,3 +10,9 @@ ouput fault_ is designed for **trusted repositories**. During development, fixes
 - Use `pull_request` with read-only permissions, no persisted credentials, secrets or privileged caches. Never run a fork's code through a privileged `pull_request_target` job.
 - Treat reports as untrusted data. Inspect the local checkout and configuration before replay. Omit personal information from criteria, values, test names and captures. Best-effort checks can miss private information.
 - Keep `.missedcase/` private. CI summaries and artifacts can be visible to others. Review the selected data before enabling uploads. Remove local evidence and expired hosted artifacts separately.
+
+## Independent verification
+
+Keep the evaluator binary, specification, controls and holdouts under separate access control. Never pass hidden fixtures, private replay receipts or their paths to the developer agent. Private records are plaintext and contain arguments, expected answers and observed values. Store only synthetic examples in an evaluator-only directory, review operating system permissions and remove expired records. Filters cannot recognize all sensitive content. Use trusted code only. See [private replay](docs/VERIFICATION.md#replay-private-evidence).
+
+A saved report, learning record or receipt includes consistency checks that cannot authenticate the writer. Do not reuse untrusted caches. The public CI action makes full artifact upload opt-in. Its job summary still contains public evidence.
