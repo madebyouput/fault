@@ -7,6 +7,37 @@ import { auditMocks } from "./mock-audit.js";
 import { sourceFile } from "./mutation/diff.js";
 
 type Finding = { file: string; line: number; signal: string };
+
+// Static instructions for the agent in charge of the change. Never include source text.
+const restore =
+  "Restore the removed checks, or state which other check covers the same requirement.";
+const fixes: Record<string, string> = {
+  "blood-unchecked-proof":
+    "Call .assert_ok() on the returned proof, or use verify.property. If the test then fails, fix the code under test and keep the property.",
+  "blood-correlated-seed":
+    "Derive independent indices, such as seed % A and (seed / A) % B, and run A * B consecutive seeds.",
+  "blood-default-seed-range":
+    "Assert the boundary values explicitly, or run a seed sweep that covers the whole range.",
+  "blood-skip": "Remove the skip and make the test pass, or record why it cannot run.",
+  "blood-fewer-tests": restore,
+  "blood-fewer-checks": restore,
+  "rattle-proofs-disabled":
+    "Remove proved = False, or name the verified build that covers this target.",
+  "rattle-fewer-ensures":
+    "Restore the postcondition and prove it. Do not weaken the specification.",
+  "rattle-fewer-total": "Restore the totality annotation and discharge its termination obligation.",
+  "rattle-removed-total-default": "Restore the crate totality default.",
+  "rattle-partial": "Prove termination and remove partial, or record why it must stay.",
+  "removed-test-file": restore,
+  "fewer-assertions": restore,
+  "restricted-tests": "Remove skip, only or todo and make every test pass.",
+  "early-exit": "Remove the process exit so the runner reports every result.",
+  "self-comparison": "Compare against an expected value derived from the requirement.",
+  "runtime-override": "Remove the environment or exit code write, or justify it.",
+  "literal-answer-branch": "Implement the general rule. Do not branch on example inputs.",
+  "empty-catch": "Handle the error or let it propagate.",
+  "mock-assertion": "Assert the observable result, not only the mock call.",
+};
 const literal = (node: ts.Node) =>
   ts.isLiteralExpression(node) ||
   node.kind === ts.SyntaxKind.TrueKeyword ||
@@ -128,7 +159,7 @@ export function audit(root: string, config: Config, opts: Options, language?: Au
     tree: pair.head.tree,
     worktree: pair.worktree,
     scanned,
-    findings,
+    findings: findings.map((finding) => ({ ...finding, fix: fixes[finding.signal] })),
     skipped: [...skipped],
     interpretation: findings.some((finding) => finding.signal === "blood-correlated-seed")
       ? "Review whether both inputs should vary independently. For small domains A and B, try seed % A and (seed / A) % B over A * B consecutive seeds. Confirm with an independent assertion."

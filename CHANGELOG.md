@@ -7,6 +7,7 @@
 - Add public run explanations, comparisons and advisory syntax checks.
 - Add opt-in static review for Blood tests and Rattle contracts and Bazel rules.
 - Flag Blood tests that reuse a seed for non-coprime ranges and suggest a way to exercise every pair.
+- Flag discarded Blood `verify` proofs, runtime skips and removed checks. Give every audit finding a `fix` instruction for the agent in charge.
 - Add dependency-aware learning, human dispositions and opt-in reuse of archived public probe evidence.
 - Include the Fault agent skill, bounded MCP responses and the scoped CLI in VS Code and GitHub Actions. Full CI artifact uploads now require explicit opt-in.
 - Add the Ouput asset family, branded HTML reports and a reproducible benchmark with upstream comparison.

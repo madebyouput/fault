@@ -47,7 +47,10 @@ it("reports the default Blood seed window only in simple seeded tests", () => {
   r.commit({ "other.blood": "// only" });
   expect(run(r.root, 0, "--language", "blood", "--diff")).toMatchObject({
     scanned: 1,
-    findings: [{ file: "a.blood", line: 1, signal: "blood-fewer-tests" }],
+    findings: [
+      { file: "a.blood", line: 1, signal: "blood-fewer-tests" },
+      { file: "a.blood", line: 1, signal: "blood-fewer-checks" },
+    ],
   });
 });
 
@@ -85,11 +88,16 @@ it("distinguishes Rattle contract changes from comments and scopes proof setting
     scanned: 2,
     skipped: [],
     findings: expect.arrayContaining([
-      { file: "src/lib.rt", line: 1, signal: "rattle-fewer-ensures" },
-      { file: "src/lib.rt", line: 1, signal: "rattle-fewer-total" },
-      { file: "src/lib.rt", line: 1, signal: "rattle-removed-total-default" },
-      { file: "src/lib.rt", line: 2, signal: "rattle-partial" },
-      { file: "BUILD.bazel", line: 6, signal: "rattle-proofs-disabled" },
+      { file: "src/lib.rt", line: 1, signal: "rattle-fewer-ensures", fix: expect.any(String) },
+      { file: "src/lib.rt", line: 1, signal: "rattle-fewer-total", fix: expect.any(String) },
+      {
+        file: "src/lib.rt",
+        line: 1,
+        signal: "rattle-removed-total-default",
+        fix: expect.any(String),
+      },
+      { file: "src/lib.rt", line: 2, signal: "rattle-partial", fix: expect.any(String) },
+      { file: "BUILD.bazel", line: 6, signal: "rattle-proofs-disabled", fix: expect.any(String) },
     ]),
   });
 });

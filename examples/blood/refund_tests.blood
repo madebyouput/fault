@@ -1,0 +1,12 @@
+fn refund(paid: u64, requested: u64) -> u64 {
+    if requested > paid + 1 { paid } else { requested }
+}
+
+test "refund never exceeds the payment" {
+    assert refund(10, 3) == 3
+    let _ = verify.check(.{ seed: 1, trials: 200 }) { mut t =>
+        let paid = t.pick(10)
+        let requested = t.pick(12)
+        refund(paid, requested) <= paid
+    }
+}

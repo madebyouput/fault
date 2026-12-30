@@ -76,13 +76,71 @@ function directBinding(items: Token[], i: number) {
   );
 }
 
+// pkg/verify drivers that return a Proof and never fail a test on their own.
+const unchecked = new Set(["check", "check_compare", "simulate", "simulate_with", "campaign"]);
+const drivers = new Set([...unchecked, "property", "compare"]);
+
+// Index after the bracketed group that opens at `start`.
+function skipGroup(items: Token[], start: number, open: string, close: string) {
+  let depth = 0;
+  for (let i = start; i < items.length; i++) {
+    if (items[i]?.value === open) depth++;
+    else if (items[i]?.value === close && --depth === 0) return i + 1;
+  }
+  return items.length;
+}
+
+// A proof bound to `_`, or to a name that is never read again in its block.
+function droppedProof(items: Token[], i: number) {
+  if (items[i - 1]?.value !== "=") return false;
+  let at = i - 2;
+  while (at >= 0 && i - at < 24 && !["let", "{", "}", ";", "="].includes(items[at]?.value ?? ""))
+    at--;
+  if (items[at]?.value !== "let") return false;
+  const name = items[items[at + 1]?.value === "mut" ? at + 2 : at + 1]?.value;
+  let end = i + 3;
+  if (items[end]?.value === "<") end = skipGroup(items, end, "<", ">");
+  if (items[end]?.value !== "(") return false;
+  end = skipGroup(items, end, "(", ")");
+  if (items[end]?.value === "{") end = skipGroup(items, end, "{", "}");
+  if (items[end]?.value === "." || items[end]?.value === "?") return false;
+  if (name === "_") return true;
+  for (let depth = 0; end < items.length && depth >= 0; end++) {
+    const value = items[end]?.value;
+    if (value === "{") depth++;
+    else if (value === "}") depth--;
+    else if (value === name && items[end - 1]?.value !== ".") return false;
+  }
+  return true;
+}
+
+function checkCount(items: Token[]) {
+  return items.reduce(
+    (n, item, i) =>
+      n +
+      Number(
+        /^assert(_\w+)?$/.test(item.value) ||
+          (has(items, i, "verify", ".") && drivers.has(items[i + 2]?.value ?? "")),
+      ),
+    0,
+  );
+}
+
 function blood(items: Token[]) {
   const signals: Signal[] = [];
+  let proofs = 0;
   let depth = 0;
   let seed: string | undefined;
   const periods = new Set<number>();
   for (const [i, item] of items.entries()) {
-    if (has(items, i, "@", "skip", "(")) signals.push({ line: item.line, signal: "blood-skip" });
+    if (has(items, i, "@", "skip", "(") || has(items, i, "std", ".", "test", ".", "skip", "("))
+      signals.push({ line: item.line, signal: "blood-skip" });
+    if (has(items, i, "verify", ".") && unchecked.has(items[i + 2]?.value ?? "")) {
+      // Each candidate reads ahead to the end of its block.
+      if (++proofs > 256) throw new Error();
+      if (items[i - 1]?.value !== "." && droppedProof(items, i))
+        signals.push({ line: item.line, signal: "blood-unchecked-proof" });
+    }
     if (has(items, i, "test", '""', "(") && has(items, i + 4, ":", "u64", ")", "{"))
       seed = items[i + 3]?.value;
     if (item.value === "{") depth++;
@@ -145,6 +203,8 @@ export function reviewLanguage(
   }
   if (language === "blood") {
     compare("blood-fewer-tests", "test", '""');
+    if (checkCount(current) < checkCount(previous))
+      signals.push({ line: 1, signal: "blood-fewer-checks" });
     signals.push(...blood(current));
   } else {
     compare("rattle-fewer-ensures", "ensures", "{");

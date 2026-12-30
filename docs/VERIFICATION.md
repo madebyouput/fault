@@ -141,7 +141,9 @@ Omit `--diff` to inspect all selected files. Even with `--diff`, a current setti
 | --- | --- |
 | `blood-default-seed-range` | A single `u64` test parameter used directly as `seed % N` for a decimal literal N above 8. [Blood 0.0.28](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/testing.md) defaults to seeds 0–7. Check the actual CI flags and add an explicit boundary assertion or bounded sweep. |
 | `blood-correlated-seed` | Two top-level `let` bindings in the same seeded test take the same parameter modulo non-coprime sizes. If all pairs should be possible, use independent indices. See the packing experiment below. |
-| `blood-skip`, `blood-fewer-tests` | An explicit `@skip(...)` or fewer named tests in a `.blood` file. Review whether another test covers the same requirement. |
+| `blood-unchecked-proof` | The result of `verify.check`, `check_compare`, `simulate`, `simulate_with` or `campaign` is bound to `_` or to a name that is never read. These calls never fail a test on their own. Call `.assert_ok()`. See the refund experiment below. |
+| `blood-skip`, `blood-fewer-tests` | An explicit `@skip(...)`, a `std.test.skip(...)` call or fewer named tests in a `.blood` file. Review whether another test covers the same requirement. |
+| `blood-fewer-checks` | Fewer `assert` forms and `pkg/verify` driver calls in a file than in the base revision. This catches silencing a finding by deleting the check. |
 | `rattle-proofs-disabled` | A direct `rattle_binary` or `rattle_library` rule in `BUILD.bazel` explicitly sets `proved = False`. Confirm a separate verified build exists. |
 | `rattle-fewer-ensures` | A `.rt` file has fewer explicit postconditions. Inspect the original specification and its replacement. |
 | `rattle-fewer-total`, `rattle-removed-total-default`, `rattle-partial` | Fewer function or crate totality annotations, or an explicit partial annotation. Check the effective [crate defaults and termination requirements](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md#contracts). |
@@ -161,3 +163,15 @@ To reproduce from a trusted source checkout after building, run `node examples/b
 3. Use ceiling division on the small input domain. All 16 pairs pass with the corrected generator.
 
 This demonstrates a test-design mistake in synthetic code. It does not measure failure rates in Blood projects or establish a compiler defect.
+
+### Refund experiment
+
+`verify.check` returns a proof and leaves asserting it to the caller. Blood 0.0.28 lint reports a test whose only check is such a call, and the Blood project [documented that rule](https://github.com/anomalyco/blood/pull/7464). The lint asks whether a test has any check, so one unrelated `assert` in the same test silences it while the proof is still discarded.
+
+Run `node examples/blood/proof.mjs /path/to/blood` with Blood 0.0.28 after building. The first run downloads the Blood `verify` package. The synthetic refund test passes and lint reports nothing. Fault flags the discarded proof. Deleting the call is flagged as removed checks. Asserting the proof makes the test fail on a real defect in the refund function, and correcting the function makes it pass with a clean audit.
+
+The rule follows direct `let` bindings only. A proof that is read but never asserted, such as one only printed, is accepted. Method drivers such as `spec.campaign` and `try_*` are not recognized.
+
+## Fix findings with an agent
+
+Every audit finding carries a `fix` instruction with no source text. Give the report to the agent in charge of the change, have it apply each instruction without removing checks, then run the audit again with `--worktree` and the project's own tests. A finding is resolved when both pass. Fault does not call a model or edit files, and a clean audit does not prove the code correct.
