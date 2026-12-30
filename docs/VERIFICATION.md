@@ -166,7 +166,7 @@ This demonstrates a test-design mistake in synthetic code. It does not measure f
 
 ### Refund experiment
 
-`verify.check` returns a proof and leaves asserting it to the caller. Blood 0.0.28 lint reports a test whose only check is such a call, and the Blood project [documented that rule](https://github.com/anomalyco/blood/pull/7464). The lint asks whether a test has any check, so one unrelated `assert` in the same test silences it while the proof is still discarded.
+`verify.check` returns a proof and leaves asserting it to the caller. Blood 0.0.28 lint reports a test whose only check is such a call, and the Blood project [documented that rule](https://github.com/anomalyco/blood/pull/7464). That rule asks whether a test has any check, so one unrelated `assert` in the same test satisfies it while the proof is still discarded. A proof bound to a name such as `proof` still gets the `unused_local` warning, which suggests renaming it to `_proof`. After that rename, or with `let _ =`, lint reports nothing and the test still passes.
 
 Run `node examples/blood/proof.mjs /path/to/blood` with Blood 0.0.28 after building. The first run downloads the Blood `verify` package. The synthetic refund test passes and lint reports nothing. Fault flags the discarded proof. Deleting the call is flagged as removed checks. Asserting the proof makes the test fail on a real defect in the refund function, and correcting the function makes it pass with a clean audit.
 

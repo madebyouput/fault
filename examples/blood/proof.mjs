@@ -15,6 +15,8 @@ const asserted = original
   .replace("let _ = verify.check", "let proof = verify.check")
   .replace("<= paid\n    }\n", "<= paid\n    }\n    proof.assert_ok()\n");
 const corrected = asserted.replace("paid + 1", "paid");
+const named = original.replace("let _ =", "let proof =");
+const renamed = original.replace("let _ =", "let _proof =");
 const cwd = mkdtempSync(join(tmpdir(), "fault-proof-"));
 
 function run(command, args, expected = 0) {
@@ -68,10 +70,15 @@ try {
   git("add", "-A");
   git("commit", "-qm", "Synthetic baseline");
 
+  writeFileSync(join(cwd, name), named);
+  assert.match(run(compiler, ["lint", name], 1), /unused_local.*`_proof`/);
+  console.log("Blood lint: unread local, rename it to _proof.");
+  writeFileSync(join(cwd, name), renamed);
+  assert.match(run(compiler, ["lint", name]), /0 lint findings/);
   assert.match(test(0), /passed=1 failed=0/);
-  assert.doesNotMatch(run(compiler, ["lint", name]), /warning|error/);
+  audit(renamed, ["blood-unchecked-proof"]);
   const [finding] = audit(original, ["blood-unchecked-proof"]);
-  console.log("Blood: test passed and lint was silent. Fault: unchecked proof.");
+  console.log("After the rename: lint silent and test green. Fault: unchecked proof.");
   console.log(`Fix for the agent: ${finding.fix}`);
   audit(deleted, ["blood-fewer-checks"]);
   console.log("Deleting the check to silence the finding was flagged.");

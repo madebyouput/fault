@@ -16,7 +16,10 @@ it("flags proofs that nothing reads, even beside another assertion", () => {
     expect(signals(body(`let _ = verify.${driver}(x)`, "assert true")), driver).toEqual([
       "blood-unchecked-proof",
     ]);
-  expect(signals(body(`let proof = ${call}`, "assert true"))).toEqual(["blood-unchecked-proof"]);
+  for (const name of ["proof", "_proof"])
+    expect(signals(body(`let ${name} = ${call}`, "assert true"))).toEqual([
+      "blood-unchecked-proof",
+    ]);
   expect(signals(body(`let p: verify.Proof<()> = ${call}`))).toEqual(["blood-unchecked-proof"]);
   expect(signals(body(`let proof = ${call}`, "let n = other.proof"))).toEqual([
     "blood-unchecked-proof",
