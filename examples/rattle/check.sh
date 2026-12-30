@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-rattle-check --version
-rattle-check --version | grep -q 3237c1496bb7566637d2bacf51c67d8c984d4e56
+version=$(rattle-check --version)
+echo "$version"
+grep -q 3237c1496bb7566637d2bacf51c67d8c984d4e56 <<< "$version"
+echo "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  /opt/rattle/bin/rattle" | sha256sum -c -
 cd "$(mktemp -d)"
 mkdir coupon
 cp -R /experiment/{src,proofs,specs} coupon/
