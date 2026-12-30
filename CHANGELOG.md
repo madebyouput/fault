@@ -5,6 +5,7 @@
 - Fork MissedCase 1.3.1 with its original MIT license and legacy CLI alias. Add independent evaluation, an optional reference control and a reproducible coupon demo.
 - Generate held-out examples from decision tables without candidate source. Save reviewer-only replay receipts on request.
 - Add public run explanations, comparisons and advisory syntax checks.
+- Add opt-in static review for Blood tests and Rattle contracts and Bazel rules.
 - Add dependency-aware learning, human dispositions and opt-in reuse of archived public probe evidence.
 - Include the Fault agent skill, bounded MCP responses and the scoped CLI in VS Code and GitHub Actions. Full CI artifact uploads now require explicit opt-in.
 - Add the Ouput asset family, branded HTML reports and a reproducible benchmark with upstream comparison.

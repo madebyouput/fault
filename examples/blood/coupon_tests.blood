@@ -1,0 +1,6 @@
+fn accepts(hour: u64) -> bool { hour < 18 }
+
+test "coupon" (seed: u64) {
+    let hour = seed % 24
+    assert accepts(hour) == (hour <= 18)
+}

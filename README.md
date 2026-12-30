@@ -6,6 +6,8 @@
 
 [Verification](docs/VERIFICATION.md) · [Memory](docs/MEMORY.md) · [Benchmarks](docs/BENCHMARKS.md) · [Integrations](docs/integrations.md) · [Architecture](docs/ARCHITECTURE.md) · [CLI](docs/cli.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
+Experimental [static audits for Blood and Rattle](docs/VERIFICATION.md#blood-and-rattle) flag limited seed coverage and changes to proof settings or contracts. These checks do not execute either toolchain. Read the [coupon experiment in Spanish](docs/articles/blood-rattle.md).
+
 ## Try it locally
 
 Use Git, Node.js 24.12+ and npm. This is a development build. No account or model is required.

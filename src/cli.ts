@@ -49,7 +49,8 @@ Usage   fault <command> [options]   (alias: missedcase)
   design --spec FILE --config MATRIX --case ID --output FILE
                            Generate withheld examples without a checkout
   replay --record FILE     Repeat a private evaluation and compare observations
-  audit [--diff]           Review test suppression, literal answers and mock assertions
+  audit [--diff]           Review tests and assertions (default JS/TS)
+    --language blood|rattle  Review Blood seed coverage or Rattle proof settings and contracts
   explain [MC-ID]          Summarize reasons for a saved verdict
   compare MC-ID MC-ID      Compare two public runs by evidence ID
   benchmark [--repeats N]  Compare generic and adaptive checks on synthetic revisions
@@ -116,6 +117,7 @@ const options = {
   verbose: flag,
   "no-color": flag,
   config: value,
+  language: value,
   spec: value,
   hidden: value,
   control: value,
@@ -150,7 +152,7 @@ const options = {
 const checkFlags =
   "profile base head worktree diff timeout max-mutants max-processes max-iterations repetitions seed strategy min-score ci incremental";
 const allowed: Record<string, string> = {
-  audit: "config base head worktree diff",
+  audit: "config base head worktree diff language",
   explain: "",
   compare: "",
   benchmark: "repeats",
@@ -391,7 +393,9 @@ async function cli(args: string[]) {
         v.config || existsSync(inside(root, file))
           ? loadConfig(root, file)
           : configSchema.parse({ version: 1 });
-      const result = audit(root, config, checkOptions(v));
+      if (v.language !== undefined && v.language !== "blood" && v.language !== "rattle")
+        throw new Error("Choose --language blood or --language rattle, or omit it for JS/TS.");
+      const result = audit(root, config, checkOptions(v), v.language);
       print(result);
       return result.exitCode;
     }

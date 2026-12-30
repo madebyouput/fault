@@ -102,6 +102,7 @@ The `fault` and `missedcase` binaries in the Ouput package share an entry point.
 | `explain [MC-ID]` | Show reasons, uncompleted work and cost in a public report. |
 | `compare MC-LEFT MC-RIGHT` | Show changed verdicts, coverage of IDs and costs without re-execution. |
 | `audit [--diff] [--base REF]` | Identify syntactic review signals, including mock assertions. Findings are advisory. |
+| `audit --language blood` or `audit --language rattle` | Inspect [seed ranges, proof settings and contracts](VERIFICATION.md#blood-and-rattle) in Git snapshots. Static review only. |
 | `benchmark [--repeats N]` | Run the [synthetic comparison](BENCHMARKS.md), 1 to 20 repeats, default 3. |
 
 Review [private evaluation](VERIFICATION.md) and [agent integration](integrations.md) before enabling automated checks. Unlike verification, `explain` and `compare` return 0 for a successfully read report even if its stored verdict failed.

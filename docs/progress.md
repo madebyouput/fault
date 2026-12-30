@@ -26,3 +26,9 @@ MCP, the action and VS Code passed focused local checks. Independent review iden
 Windows x64, Node 26.7.0, npm 11.19.0. The full `npm run verify` with `MISSEDCASE_VISUAL_TESTS=1` passed lint, type checking, build and 193 tests in 38 files with zero skips. The installed archive exercised both binary names and the demo. The VS Code smoke test passed. A public check on `90c8c0b` against its parent produced `MC-CC977DFBD7C4185AB1E2` locally and replay matched. That check had no applicable changed mutations. Run IDs depend on the environment. Verified the repository-relative links in the documentation.
 
 The package remains a development build. Native client sessions and hostile-code isolation are outside these test results. Read [next steps](../ROADMAP.md) before expanding the claims.
+
+## 6 - Experimental Blood and Rattle audits
+
+Added opt-in static checks using Git snapshots. On Windows x64, Blood 0.0.28 in VM mode with verdict caching disabled passed the default eight cases for the synthetic coupon bug. Two expanded runs and replays failed at seed 18. The corrected control passed all 24 cases. Rattle was assessed statically only. The original separate/a example at 3237c149 produced no findings in its library and BUILD.bazel. In-memory changes to remove a postcondition and disable proofs triggered both expected signals. See the [experiment](articles/blood-rattle.md).
+
+Local verification passed 191 tests with five visual skips. The separate visual run passed all seven tests including those five. Archive installation and the standard demo passed. No runner permissions or verification verdicts changed.

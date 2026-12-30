@@ -125,3 +125,24 @@ For public runs use `fault explain MC-ID`, `fault compare MC-LEFT MC-RIGHT` and 
 ## Review a suspicious pass
 
 `fault audit --base main --json` inspects syntax without executing the project. It reuses the mock analyzer and surfaces removed test files, fewer recognized assertions, identical comparison operands, skipped or focused tests, early exits, environment writes, empty catch blocks and literal equality branches. Findings include only paths, lines and signal names. The command exits 0 for completed analysis, even with findings, or 2 for skipped files. An equality branch can be valid business logic. Custom wrappers, aliased assertions and indirect side effects may escape analysis. Review [mock limitations](mock-audit.md) and test suspected behavior with a separate expectation.
+
+## Blood and Rattle
+
+These opt-in checks use the same Git snapshots and advisory exit codes as the JS/TS audit. Run them at a trusted Git root. No compiler, test runner, Bazel evaluation or network access is involved.
+
+```sh
+fault audit --language blood --json
+fault audit --language rattle --diff --base main --json
+```
+
+Omit `--diff` to inspect all selected files. Even with `--diff`, a current setting can be reported anywhere in a changed file. By default comparisons use the first parent. With `--worktree` the default base is HEAD. An explicit language replaces the JS/TS file selection, respecting `exclude`. Check `scanned` and `skipped` before interpreting an empty list. A zero exit code means the audit completed. Files over 1 MiB, invalid UTF-8, NULs or unterminated recognized strings or block comments can cause a skip and exit 2.
+
+| Signal | What to review |
+| --- | --- |
+| `blood-default-seed-range` | A single `u64` test parameter used directly as `seed % N` for a decimal literal N above 8. [Blood 0.0.28](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/testing.md) defaults to seeds 0–7. Check the actual CI flags and add an explicit boundary assertion or bounded sweep. |
+| `blood-skip`, `blood-fewer-tests` | An explicit `@skip(...)` or fewer named tests in a `.blood` file. Review whether another test covers the same requirement. |
+| `rattle-proofs-disabled` | A direct `rattle_binary` or `rattle_library` rule in `BUILD.bazel` explicitly sets `proved = False`. Confirm a separate verified build exists. |
+| `rattle-fewer-ensures` | A `.rt` file has fewer explicit postconditions. Inspect the original specification and its replacement. |
+| `rattle-fewer-total`, `rattle-removed-total-default`, `rattle-partial` | Fewer function or crate totality annotations, or an explicit partial annotation. Check the effective [crate defaults and termination requirements](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md#contracts). |
+
+Counts are per path, including deletions, with line 1 for file-level findings. Moves can trigger warnings. Replacements with equal counts can hide changes. The tokenizer does not resolve bindings, macros, interpolation, AnTT propositions, command-line flags or indirect Bazel settings. A passing sweep can still trigger a range warning. The signal describes the test under default seeds, independently of its outcome. Execution, mutation and replay in Fault remain JS/TS features.
