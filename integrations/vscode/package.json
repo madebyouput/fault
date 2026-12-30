@@ -1,11 +1,11 @@
 {
-  "name": "missedcase",
-  "displayName": "MissedCase",
-  "description": "Inspect surviving mutations from a local MissedCase run in Problems.",
+  "name": "fault",
+  "displayName": "ouput fault_",
+  "description": "Inspect surviving mutations from a saved local run in Problems.",
   "version": "0.1.0",
-  "publisher": "DevModee",
+  "publisher": "madebyouput",
   "license": "MIT",
-  "repository": "https://github.com/DevModee/missedcase",
+  "repository": "https://github.com/madebyouput/fault",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -25,7 +25,7 @@
     "commands": [
       {
         "command": "missedcase.inspect",
-        "title": "MissedCase: Inspect Latest Report"
+        "title": "ouput fault_: Inspect Latest Report"
       }
     ]
   },

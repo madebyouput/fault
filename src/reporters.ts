@@ -176,7 +176,7 @@ export function markdown(r: Report) {
   for (const c of r.cases) lines.push(`- \`${html(c.id).replaceAll("`", "")}\` · ${c.verdict}`);
   lines.push(
     "",
-    `See \`${reportFile}\` in the run artifact. Replay with \`fault replay ${r.id}${r.settings.scan ? " --scan" : ""}\`.`,
+    `See \`${reportFile}\` in the saved evidence. Replay with \`fault replay ${r.id}${r.settings.scan ? " --scan" : ""}\`.`,
   );
   return lines.join("\n");
 }

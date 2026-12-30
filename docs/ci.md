@@ -1,10 +1,10 @@
-# GitHub Actions
+# ouput fault_ in GitHub Actions
 
-The [Verify workflow](../.github/workflows/verify.yml) runs tests across operating systems, installs the archive on Node 24 and 26 and exercises the [composite action](../action.yml). Its evidence job checks the portable path contract in [missedcase.json](../missedcase.json). The workflow badge reports workflow status. The job summary identifies the revision, run ID, observed results and artifact. A commit with no applicable operators has no mutation score.
+The [Verify workflow](../.github/workflows/verify.yml) runs tests across operating systems, installs the archive on Node 24 and 26 and exercises the [composite action](../action.yml). Its evidence job checks the portable path contract in [missedcase.json](../missedcase.json). The job summary identifies the revision, run ID and observed results. A commit with no applicable operators has no mutation score. This action handles public checks. Run [independent evaluation](VERIFICATION.md) on a separate evaluator-controlled runner.
 
 ## Add a check to a trusted repository
 
-Install the release tarball as a dev dependency, commit a reproducible lockfile and configure the [baseline and cases](configuration.md). If the lockfile refers to a local archive, make that archive available at the recorded path in CI. The action runs the installed CLI. It performs no install or build.
+Install a reviewed local archive of `@madebyouput/fault` as a dev dependency, commit a reproducible lockfile and configure the [baseline and cases](configuration.md). Make the archive available at the recorded path in CI. The action runs the installed CLI, falling back to a local `missedcase` package only when the scoped package is absent. In the fork itself use `npm run build` and `uses: ./`. For another repository, replace `REVIEWED_COMMIT_SHA` below with the full commit ID of the reviewed fork. The action performs no install or build.
 
 ```yaml
 name: Regression evidence
@@ -25,16 +25,17 @@ jobs:
           node-version: '26.15.1'
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - uses: DevModee/missedcase@v1.0.0
+      - uses: madebyouput/fault@REVIEWED_COMMIT_SHA
         id: evidence
         with:
           base: ${{ github.event.pull_request.base.sha }}
           profile: quick
           enforce: 'false'
+          upload-artifact: 'false'
 ```
 
 Pin the reviewed action to a full commit in production. The default checkout evaluates the PR merge commit. Setting `base` restricts mutations to the diff from the merge base. Without this input the action scans the configured sources. Set `config` to select another project JSON file. Use unique `artifact-name` values for matrix jobs.
 
-The action uploads the JSON report, Markdown summary and JUnit XML for 14 days. Its outputs are `run-id`, `exit-code` and `artifact-url`. A malformed or missing report fails the action. For valid reports the default is informational. Set `enforce: 'true'` to fail on exit code 1 or 2. An optional `min-score` applies to the original suite. Enforcing a threshold when no variants ran results in incomplete evidence.
+The action writes a job summary and exposes `run-id` and `exit-code`. Set `upload-artifact: 'true'` only when the full JSON report, Markdown summary and JUnit XML can be shared with everyone who can access the artifact. It is retained for 14 days. The `artifact-url` output is empty when uploads are disabled. A malformed or missing report fails the action. For valid reports the default is informational. Set `enforce: 'true'` to fail on exit code 1 or 2. An optional `min-score` applies to the original suite. Enforcing a threshold when no variants ran results in incomplete evidence.
 
 Use synthetic data only. Review the [security boundary](../SECURITY.md) before enabling a workflow. Keep fork jobs off privileged runners and never pass secrets to the test environment.

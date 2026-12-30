@@ -1,6 +1,6 @@
 # Screening for historical boundary repairs
 
-The [screening manifest](screening.json) records a separate search for potential Project DNA training examples using the [alpha implementation](https://github.com/DevModee/missedcase/tree/d622f86d538b597f537e9e5c1cfa32817e196f61). No upstream code was executed to select these examples. This is a retrospective feasibility check. The [original benchmark](../../docs/benchmarks.md) is unchanged.
+The [screening manifest](screening.json) records a separate search for potential Project DNA training examples using the [alpha implementation](https://github.com/DevModee/missedcase/tree/d622f86d538b597f537e9e5c1cfa32817e196f61). No upstream code was executed to select these examples. This is a retrospective feasibility check. The [original benchmark](../../docs/legacy-benchmarks.md) is unchanged.
 
 ## What qualified
 

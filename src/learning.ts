@@ -85,7 +85,8 @@ function fingerprints(head: Snapshot) {
     const imports = new Set<string>();
     let uncertain = source === undefined || !projectFile(file);
     if (source && !uncertain) {
-      if (/\b(?:require|import)\s*\(\s*(?!["'\s])/.test(source)) uncertain = true;
+      // A scanner may resolve only the literal prefix of import("./name" + suffix).
+      if (/\b(?:require|import)\s*\(/.test(source)) uncertain = true;
       for (const { fileName } of ts.preProcessFile(source, true, true).importedFiles) {
         if (isBuiltin(fileName)) continue;
         const base = posix.join(posix.dirname(file), fileName);
@@ -388,10 +389,37 @@ export function priorities(
       }
       if (o.kind === "mutation" && o.outcome === "survived") {
         bump(mutations, o.id, o.edgeCaseSha256 ? 2 : 1);
-        if (o.detectedBy) bump(cases, o.detectedBy, 1);
+        if (
+          o.detectedBy &&
+          run.observations.some(
+            (c) =>
+              c.kind === "case" &&
+              c.id === o.detectedBy &&
+              c.confidence === "repeated" &&
+              !stale.has(c),
+          )
+        )
+          bump(cases, o.detectedBy, 1);
       }
     }
-  return { cases, mutations };
+  // A pointer only. The engine must independently validate the original report.
+  const archive =
+    !pair.worktree && config.dependencies === "none" && config.suite?.runner === "probe"
+      ? runs
+          .filter(
+            (r) =>
+              !r.worktree &&
+              r.revision === pair.head.revision &&
+              r.tree === pair.head.tree &&
+              r.seed === settings.seed &&
+              r.configSha256 === env.configSha256 &&
+              r.runtimeSha256 === runtime(env) &&
+              r.planSha256 === review.planSha256 &&
+              r.observations.some((o) => o.kind === "mutation" && !stale.has(o)),
+          )
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.run
+      : undefined;
+  return { cases, mutations, archive };
 }
 
 export function learningMemory(root: string) {

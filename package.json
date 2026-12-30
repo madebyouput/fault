@@ -50,7 +50,15 @@
     "examples/fault.mjs",
     "brand/readme-banner.png",
     "docs/VERIFICATION.md",
-    "docs/upstream-audit.md"
+    "docs/upstream-audit.md",
+    "skills/fault",
+    "docs/integrations.md",
+    "docs/ARCHITECTURE.md",
+    "docs/BENCHMARKS.md",
+    "docs/MEMORY.md",
+    "docs/replay.md",
+    "benchmarks/fault/*.mjs",
+    "benchmarks/fault/corpus.json"
   ],
   "engines": {
     "node": ">=24.12.0"

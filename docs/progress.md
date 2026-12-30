@@ -14,3 +14,9 @@ Added opt-in prioritization and local dispositions on top of regression cards, D
 ## 3 - Blind verification and replay
 
 Added matrix-based reviewer generation without source access, private replay, public explanation and comparison, static review signals and stricter suite invalidation. All 18 tests across four focused suites passed, including a changed HEAD and a tampered private record. See [verification](VERIFICATION.md).
+
+## 4 - Integrations, performance and independent QA
+
+Verified the [benchmark](BENCHMARKS.md) summaries against recorded trials and exercised the built CLI with one additional repeat. The node:test controls found one of four defects. Both engines found three. Prioritization brought known survivors forward on an unchanged tree and did not add detections. The follow-up cache experiment reduced launches from eight to two on identical inputs, then reused zero mutants on changed code.
+
+MCP, the action and VS Code passed focused local checks. Independent review identified three ambiguous cases. Generation now checks visible examples across IDs, a stale named detector cannot inherit priority, and dynamic import calls invalidate conservatively. See [integration limits](integrations.md).

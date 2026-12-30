@@ -218,11 +218,14 @@ export function design(root: string, specFile: string, table: string, output: st
       target.criterion !== plan.criterion
     )
       throw new Error();
+    const visibleExamples = requirements
+      .filter((r) => r.module === target.module && r.export === target.export)
+      .flatMap((r) => r.examples);
     const selected = cases
       .filter((c) => {
-        const visible = target.examples.find((e) => isDeepStrictEqual(e.args, c.args));
-        if (visible && !agrees(visible.expected, c.expected)) throw new Error();
-        return !visible;
+        const visible = visibleExamples.filter((e) => isDeepStrictEqual(e.args, c.args));
+        if (visible.some((e) => !agrees(e.expected, c.expected))) throw new Error();
+        return !visible.length;
       })
       .map((c) => ({ id, ...c }));
     const data = { version: 1, cases: selected };

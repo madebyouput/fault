@@ -1,6 +1,6 @@
 const { execFile } = require("node:child_process");
 const { createHash } = require("node:crypto");
-const { readFile, realpath, stat } = require("node:fs/promises");
+const { lstat, readFile, realpath, stat } = require("node:fs/promises");
 const { isAbsolute, join, relative, sep } = require("node:path");
 const { promisify } = require("node:util");
 
@@ -29,7 +29,15 @@ async function matches(root, candidate) {
 
 async function inspect(folder) {
   const root = await realpath(folder);
-  const cli = join(root, "node_modules", "missedcase", "dist", "cli.js");
+  const scoped = join(root, "node_modules", "@madebyouput", "fault");
+  let packageRoot = scoped;
+  try {
+    await lstat(scoped);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    packageRoot = join(root, "node_modules", "missedcase");
+  }
+  const cli = join(packageRoot, "dist", "cli.js");
   const { stdout } = await promisify(execFile)("node", [cli, "report", "--json"], {
     cwd: root,
     timeout: 15000,
@@ -73,7 +81,7 @@ async function inspect(folder) {
 function activate(context) {
   const vscode = require("vscode");
   const { workspace, window, commands, languages, DiagnosticSeverity } = vscode;
-  const collection = languages.createDiagnosticCollection("MissedCase");
+  const collection = languages.createDiagnosticCollection("ouput fault_");
   let revision = 0;
   context.subscriptions.push(
     collection,
@@ -113,7 +121,7 @@ function activate(context) {
                 item.message,
                 item.detectedBy ? DiagnosticSeverity.Information : DiagnosticSeverity.Warning,
               );
-              diagnostic.source = "MissedCase";
+              diagnostic.source = "ouput fault_";
               diagnostic.code = item.id;
               return diagnostic;
             }),
@@ -127,7 +135,7 @@ function activate(context) {
         void window.showInformationMessage(`${report.id} (${report.status}). ${result}`);
       } catch {
         void window.showErrorMessage(
-          "Could not read the MissedCase report. Verify Node and run node node_modules/missedcase/dist/cli.js report --json at the project root.",
+          "Could not read the report. Verify Node and run fault report --json at the project root.",
         );
       }
     }),

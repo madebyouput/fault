@@ -1,7 +1,88 @@
 import { createInterface } from "node:readline";
 import { z } from "zod";
-import { readReport, runId, version } from "./report.js";
-import { publicMessage } from "./safety.js";
+import { fileSchema, idSchema } from "./contracts.js";
+import { type Report, readReport, reportSchema, runId, version } from "./report.js";
+
+const limit = 50;
+const count = z.int().nonnegative();
+const report = reportSchema.shape;
+const mutation = report.mutation.unwrap().shape;
+const candidate = mutation.results.element.shape.candidate.shape;
+const output = z.strictObject({
+  schemaVersion: z.literal(1),
+  id: runId,
+  revision: report.environment.shape.git.shape.head.shape.revision,
+  worktree: z.boolean(),
+  scan: z.boolean(),
+  status: report.status,
+  exitCode: report.exitCode,
+  reproducibility: report.reproducibility,
+  baseline: report.baseline.unwrap().shape.status.optional(),
+  partial: z.boolean(),
+  pending: count,
+  cases: z
+    .array(z.object({ id: idSchema, verdict: report.cases.element.shape.verdict }))
+    .max(limit),
+  omittedCases: count,
+  properties: z
+    .array(z.object({ id: idSchema, verdict: report.properties.element.shape.verdict }))
+    .max(limit),
+  omittedProperties: count,
+  summary: mutation.summary.optional(),
+  unexecuted: count,
+  skipped: count,
+  fileThresholds: z
+    .array(mutation.files.unwrap().element.extend({ file: fileSchema }))
+    .max(limit)
+    .optional(),
+  omittedFileThresholds: count,
+  findings: z
+    .array(
+      z.strictObject({
+        file: fileSchema,
+        line: candidate.line,
+        column: candidate.column,
+        status: mutation.results.element.shape.status,
+      }),
+    )
+    .max(limit),
+  omitted: count,
+});
+
+function summary(r: Report) {
+  const rows = r.mutation?.results.filter((row) => row.status !== "detected") ?? [];
+  const thresholds = r.mutation?.files?.filter((f) => f.status !== "passed");
+  const omitted = (items: unknown[]) => Math.max(0, items.length - limit);
+  return output.parse({
+    schemaVersion: 1,
+    id: r.id,
+    revision: r.environment.git.head.revision,
+    worktree: r.environment.git.worktree,
+    scan: !!r.settings.scan,
+    status: r.status,
+    exitCode: r.exitCode,
+    reproducibility: r.reproducibility,
+    baseline: r.baseline?.status,
+    partial: r.budget.partial,
+    pending: r.budget.pending.length,
+    cases: r.cases.slice(0, limit),
+    omittedCases: omitted(r.cases),
+    properties: r.properties.slice(0, limit),
+    omittedProperties: omitted(r.properties),
+    summary: r.mutation?.summary,
+    unexecuted: r.mutation?.unexecuted ?? 0,
+    skipped: r.mutation?.skipped.length ?? 0,
+    fileThresholds: thresholds?.slice(0, limit),
+    omittedFileThresholds: omitted(thresholds ?? []),
+    findings: rows.slice(0, limit).map(({ candidate: c, status }) => ({
+      file: c.file,
+      line: c.line,
+      column: c.column,
+      status,
+    })),
+    omitted: omitted(rows),
+  });
+}
 
 const request = z.object({
   jsonrpc: z.literal("2.0"),
@@ -12,11 +93,14 @@ const request = z.object({
 const tool = {
   name: "missedcase_report",
   description:
-    "Read local MissedCase verdicts and mutation locations. Does not execute tests or return source, arguments or test titles.",
+    "Read a saved Fault run by MC ID or the latest run. Returns up to 50 entries per list. Does not execute tests or return source, arguments or test titles.",
   inputSchema: {
     type: "object",
     properties: { id: { type: "string", pattern: "^MC-[A-F0-9]{20}$" } },
     additionalProperties: false,
+  },
+  get outputSchema() {
+    return z.toJSONSchema(output, { target: "draft-7" });
   },
   annotations: { readOnlyHint: true, openWorldHint: false },
 };
@@ -71,28 +155,18 @@ export function handler(root: string) {
     const input = call.safeParse(params);
     if (!input.success) return error(-32602, "Use missedcase_report with an optional run ID", id);
     try {
-      const r = readReport(root, input.data.arguments.id);
-      const rows = r.mutation?.results.filter((row) => row.status !== "detected") ?? [];
-      const data = {
-        id: r.id,
-        status: r.status,
-        baseline: r.baseline?.status,
-        partial: r.budget.partial,
-        cases: r.cases.map((c) => ({ id: c.id, verdict: c.verdict })),
-        properties: r.properties.map((p) => ({ id: p.id, verdict: p.verdict })),
-        summary: r.mutation?.summary,
-        fileThresholds: r.mutation?.files?.filter((f) => f.status !== "passed").slice(0, 50),
-        omitted: Math.max(0, rows.length - 50),
-        findings: rows.slice(0, 50).map(({ candidate: c, status }) => ({
-          file: c.file,
-          line: c.line,
-          column: c.column,
-          status,
-        })),
-      };
-      return respond({ content: [{ type: "text", text: JSON.stringify(data) }] });
-    } catch (e) {
-      return respond({ isError: true, content: [{ type: "text", text: publicMessage(e) }] });
+      const data = summary(readReport(root, input.data.arguments.id));
+      return respond({
+        structuredContent: data,
+        content: [{ type: "text", text: JSON.stringify(data) }],
+      });
+    } catch {
+      return respond({
+        isError: true,
+        content: [
+          { type: "text", text: "Saved report missing or invalid. Check the project and run ID." },
+        ],
+      });
     }
   };
 }

@@ -1,0 +1,53 @@
+{
+  "regressions": [
+    {
+      "id": "quota", "rule": "Allow fewer than four items, counted in whole units.",
+      "base": "x < 4", "candidate": "x <= 3",
+      "suite": [1, true], "check": [4, false], "control": [5, false]
+    },
+    {
+      "id": "refund", "rule": "Deduct the refund from a balance of 100.",
+      "base": "100 - x", "candidate": "100 + x",
+      "suite": [10, 90], "check": [8, 92], "control": [0, 100], "witness": [12, 88]
+    },
+    {
+      "id": "label", "rule": "Trim surrounding spaces and return lower case.",
+      "base": "x.trim().toLowerCase()", "candidate": "x.toLowerCase()",
+      "suite": ["YES", "yes"], "check": ["No", "no"], "control": ["ok", "ok"], "witness": [" Go ", "go"]
+    },
+    {
+      "id": "tax", "rule": "Return the whole part of 10 percent of a nonnegative integer.",
+      "base": "Math.floor(x / 10)", "candidate": "Math.trunc(x / 10)",
+      "suite": [20, 2], "check": [19, 1], "control": [0, 0]
+    },
+    {
+      "id": "days", "rule": "Bill by started day for nonnegative whole hours.",
+      "base": "Math.ceil(x / 24)", "training": "Math.round(x / 24)", "candidate": "Math.floor(x / 24)",
+      "suite": [24, 1], "check": [25, 2], "control": [48, 2], "witness": [47, 2]
+    },
+    {
+      "id": "waiver", "rule": "Waive the fee at 60 points or above.",
+      "base": "x >= 60", "candidate": "x > 60",
+      "suite": [90, true], "check": [60, true], "control": [30, false], "witness": [60, true]
+    }
+  ],
+  "mutations": [
+    {
+      "id": "debit", "rule": "Deduct two credits from the balance.",
+      "base": "x - 2", "suite": [6, 4], "check": [4, 2], "control": [3, 1]
+    },
+    {
+      "id": "double", "rule": "Double the input.",
+      "base": "x * 2", "suite": [3, 6], "check": [5, 10], "control": [0, 0]
+    },
+    {
+      "id": "eligible", "rule": "Allow entry from age 18 inclusive.",
+      "base": "x >= 18", "suite": [21, true], "check": [18, true], "control": [15, false]
+    },
+    {
+      "id": "window", "rule": "Keep whole day indices through day five inclusive.",
+      "base": "x < 6", "candidate": "x <= 5",
+      "suite": [3, true], "check": [7, false], "control": [1, true]
+    }
+  ]
+}

@@ -1,0 +1,2621 @@
+{
+  "schemaVersion": 1,
+  "corpusSha256": "f573fbf686a8556417330914ba08bf44d8e06009f215e642efb5ef266c7e79b0",
+  "seed": 42,
+  "limits": {
+    "timeoutMs": 120000,
+    "processTimeoutMs": 20000,
+    "maxProcesses": 120,
+    "repetitions": 2
+  },
+  "repeats": 3,
+  "node": "v26.7.0",
+  "git": "git version 2.55.0.windows.3",
+  "platform": "win32",
+  "arch": "x64",
+  "buildSha256": "7b46b723b0bc8a10e5b934711cd573902c4fa5b80d25d58c3c5aa10533289207",
+  "upstreamSha256": "779a1befd64a279d5e6d2290cec50e71fd2b28ede2103057d2f9c8b36b49b45f",
+  "regressions": {
+    "initial": "e34221d98e88f021a0af7c6d13cd50217e49666c",
+    "prior": "5de7396a5ad5b809893d777d668968326d314b59",
+    "training": {
+      "arm": "training",
+      "evidence": {
+        "version": "0.1.0-dev.0",
+        "id": "MC-8794AC035A62B88FD5DD",
+        "exitCode": 1,
+        "baseline": "passed",
+        "failedTests": [
+          [],
+          []
+        ],
+        "cases": [
+          {
+            "id": "quota",
+            "verdict": "passed-both"
+          },
+          {
+            "id": "refund",
+            "verdict": "passed-both"
+          },
+          {
+            "id": "label",
+            "verdict": "passed-both"
+          },
+          {
+            "id": "tax",
+            "verdict": "passed-both"
+          },
+          {
+            "id": "days",
+            "verdict": "regression"
+          },
+          {
+            "id": "waiver",
+            "verdict": "passed-both"
+          }
+        ],
+        "pending": [],
+        "learned": 6
+      },
+      "controllerPeakKiB": 129648,
+      "workerPeakKiB": 66832,
+      "processes": 50,
+      "durationMs": 12306,
+      "wallMs": 13912
+    },
+    "base": "39670517a10daaa392904a9f29cd158234e4d6e9",
+    "configSha256": "6aa14877cfb9b24879a3b102665570e245c7f0086c4c89db45cf72be4cf577a1",
+    "evaluations": {
+      "candidate": {
+        "head": "9cd6d91478b2c5d30ea0cf5aa55defeef32a9141",
+        "summary": {
+          "generic": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 5841,
+            "controllerPeakKiB": 129848,
+            "workerPeakKiB": 67224
+          },
+          "adaptive": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 5344,
+            "controllerPeakKiB": 130248,
+            "workerPeakKiB": 67208
+          },
+          "upstream": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 5269,
+            "controllerPeakKiB": 130604,
+            "workerPeakKiB": 67080
+          },
+          "node:test": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 299,
+            "controllerPeakKiB": 68800,
+            "workerPeakKiB": null
+          }
+        },
+        "trials": [
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-6734E65D5E31246FFF87",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 129456,
+            "workerPeakKiB": 66988,
+            "processes": 50,
+            "durationMs": 8678,
+            "wallMs": 10117,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-6734E65D5E31246FFF87",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 129812,
+            "workerPeakKiB": 67208,
+            "processes": 50,
+            "durationMs": 5160,
+            "wallMs": 5674,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-AAAEF1AF6781FFDE8D14",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 128848,
+            "workerPeakKiB": 66988,
+            "processes": 50,
+            "durationMs": 4775,
+            "wallMs": 5269,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "node:test",
+            "evidence": {
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "failed"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "days",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "passed"
+                }
+              ]
+            },
+            "controllerPeakKiB": 68464,
+            "processes": 2,
+            "wallMs": 279,
+            "score": {
+              "found": [
+                "refund"
+              ],
+              "missed": [
+                "label",
+                "days",
+                "waiver"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-6734E65D5E31246FFF87",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 129548,
+            "workerPeakKiB": 66908,
+            "processes": 50,
+            "durationMs": 4285,
+            "wallMs": 4654,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-AAAEF1AF6781FFDE8D14",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 129680,
+            "workerPeakKiB": 66800,
+            "processes": 50,
+            "durationMs": 4647,
+            "wallMs": 5020,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "node:test",
+            "evidence": {
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "failed"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "days",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "passed"
+                }
+              ]
+            },
+            "controllerPeakKiB": 68384,
+            "processes": 2,
+            "wallMs": 299,
+            "score": {
+              "found": [
+                "refund"
+              ],
+              "missed": [
+                "label",
+                "days",
+                "waiver"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-6734E65D5E31246FFF87",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 129320,
+            "workerPeakKiB": 67084,
+            "processes": 50,
+            "durationMs": 5418,
+            "wallMs": 5841,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-AAAEF1AF6781FFDE8D14",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 130604,
+            "workerPeakKiB": 67080,
+            "processes": 50,
+            "durationMs": 5353,
+            "wallMs": 5870,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "node:test",
+            "evidence": {
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "failed"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "days",
+                  "verdict": "passed"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "passed"
+                }
+              ]
+            },
+            "controllerPeakKiB": 68800,
+            "processes": 2,
+            "wallMs": 318,
+            "score": {
+              "found": [
+                "refund"
+              ],
+              "missed": [
+                "label",
+                "days",
+                "waiver"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-6734E65D5E31246FFF87",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 129848,
+            "workerPeakKiB": 67224,
+            "processes": 50,
+            "durationMs": 5034,
+            "wallMs": 5462,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-6734E65D5E31246FFF87",
+              "exitCode": 1,
+              "baseline": "failed",
+              "failedTests": [
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ],
+                [
+                  "ac3b3ae1462d65de7d41fe98f4497a00e673178520edeb0785f3edb3c11f38cc"
+                ]
+              ],
+              "cases": [
+                {
+                  "id": "quota",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "refund",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "label",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "tax",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "days",
+                  "verdict": "regression"
+                },
+                {
+                  "id": "waiver",
+                  "verdict": "regression"
+                }
+              ],
+              "pending": []
+            },
+            "controllerPeakKiB": 130248,
+            "workerPeakKiB": 67116,
+            "processes": 50,
+            "durationMs": 4884,
+            "wallMs": 5344,
+            "score": {
+              "found": [
+                "refund",
+                "days",
+                "waiver"
+              ],
+              "missed": [
+                "label"
+              ],
+              "falsePositives": [],
+              "inconclusive": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  "mutations": {
+    "initial": "c3271e826895e957c144c7ef3e3d1746525b7c98",
+    "prior": "954ac96361d0e325dd9f732143cf7a6a6976201c",
+    "training": {
+      "arm": "training",
+      "evidence": {
+        "version": "0.1.0-dev.0",
+        "id": "MC-36EC800BD4AB2272F082",
+        "exitCode": 0,
+        "baseline": "passed",
+        "failedTests": [
+          [],
+          []
+        ],
+        "cases": [
+          {
+            "id": "debit",
+            "verdict": "passed-both"
+          },
+          {
+            "id": "double",
+            "verdict": "passed-both"
+          },
+          {
+            "id": "eligible",
+            "verdict": "passed-both"
+          },
+          {
+            "id": "window",
+            "verdict": "passed-both"
+          }
+        ],
+        "pending": [],
+        "learned": 8,
+        "mutation": {
+          "candidates": 4,
+          "unexecuted": 0,
+          "summary": {
+            "detected": 2,
+            "survived": 2,
+            "review": 1,
+            "excluded": 0,
+            "invalid": 0,
+            "flaky": 0,
+            "timeouts": 0,
+            "additional": 1,
+            "denominator": 4,
+            "score": 50,
+            "augmentedScore": 75
+          },
+          "edits": [
+            {
+              "id": "M-fb122808a5eb6a77",
+              "file": "debit.mjs",
+              "from": "-",
+              "to": "+",
+              "status": "detected",
+              "detectedBy": null
+            },
+            {
+              "id": "M-dfddd25131356945",
+              "file": "double.mjs",
+              "from": "*",
+              "to": "/",
+              "status": "detected",
+              "detectedBy": null
+            },
+            {
+              "id": "M-3667f672b184f4e4",
+              "file": "eligible.mjs",
+              "from": ">=",
+              "to": ">",
+              "status": "survived",
+              "detectedBy": "eligible"
+            },
+            {
+              "id": "M-199f32424c24f897",
+              "file": "window.mjs",
+              "from": "<",
+              "to": "<=",
+              "status": "survived",
+              "detectedBy": null
+            }
+          ]
+        }
+      },
+      "controllerPeakKiB": 130164,
+      "workerPeakKiB": 67212,
+      "processes": 46,
+      "durationMs": 6079,
+      "wallMs": 6656
+    },
+    "base": "577fdc80f38fc26e8879a3286be4a1b94ecf1f9f",
+    "configSha256": "082215d6918cdbe7f685987c969ac8dbf01280d2062a7c611053b794d7d84af4",
+    "evaluations": {
+      "recurrent": {
+        "head": "613d391e94d283c9a6515ddfe38a3a33c8f8b1eb",
+        "summary": {
+          "generic": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 6484,
+            "controllerPeakKiB": 129840,
+            "workerPeakKiB": 67364
+          },
+          "adaptive": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 6657,
+            "controllerPeakKiB": 130488,
+            "workerPeakKiB": 67768
+          },
+          "upstream": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 6157,
+            "controllerPeakKiB": 130868,
+            "workerPeakKiB": 67916
+          }
+        },
+        "trials": [
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-122354ABE51BA253CE18",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 129840,
+            "workerPeakKiB": 67364,
+            "processes": 46,
+            "durationMs": 6944,
+            "wallMs": 7514,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-1F0F8E42961824ED2F42",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130132,
+            "workerPeakKiB": 67672,
+            "processes": 46,
+            "durationMs": 7379,
+            "wallMs": 8057,
+            "firstTwo": {
+              "suiteDetected": 0,
+              "survived": 2,
+              "additional": 1
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-39624F1CA743E36C63D8",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130868,
+            "workerPeakKiB": 67916,
+            "processes": 46,
+            "durationMs": 6481,
+            "wallMs": 7018,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-1F0F8E42961824ED2F42",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130488,
+            "workerPeakKiB": 67768,
+            "processes": 46,
+            "durationMs": 5826,
+            "wallMs": 6338,
+            "firstTwo": {
+              "suiteDetected": 0,
+              "survived": 2,
+              "additional": 1
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-39624F1CA743E36C63D8",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130120,
+            "workerPeakKiB": 67088,
+            "processes": 46,
+            "durationMs": 5681,
+            "wallMs": 6117,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-122354ABE51BA253CE18",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 129252,
+            "workerPeakKiB": 67320,
+            "processes": 46,
+            "durationMs": 5537,
+            "wallMs": 5973,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-39624F1CA743E36C63D8",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130016,
+            "workerPeakKiB": 67148,
+            "processes": 46,
+            "durationMs": 5691,
+            "wallMs": 6157,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-122354ABE51BA253CE18",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 129696,
+            "workerPeakKiB": 67248,
+            "processes": 46,
+            "durationMs": 5903,
+            "wallMs": 6484,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-1F0F8E42961824ED2F42",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-199f32424c24f897",
+                    "file": "window.mjs",
+                    "from": "<",
+                    "to": "<=",
+                    "status": "survived",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 129992,
+            "workerPeakKiB": 67332,
+            "processes": 46,
+            "durationMs": 5938,
+            "wallMs": 6657,
+            "firstTwo": {
+              "suiteDetected": 0,
+              "survived": 2,
+              "additional": 1
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "head": "0514de19f7f20e2240b7e5e9b9d21e9d9fb06001",
+        "summary": {
+          "generic": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 23422,
+            "controllerPeakKiB": 130348,
+            "workerPeakKiB": 67884
+          },
+          "adaptive": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 20026,
+            "controllerPeakKiB": 130784,
+            "workerPeakKiB": 67948
+          },
+          "upstream": {
+            "identicalEvidence": true,
+            "distinctObservations": 1,
+            "medianWallMs": 28093,
+            "controllerPeakKiB": 130708,
+            "workerPeakKiB": 67928
+          }
+        },
+        "trials": [
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-02FFAB348C5E0D829A33",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 129780,
+            "workerPeakKiB": 67420,
+            "processes": 46,
+            "durationMs": 5806,
+            "wallMs": 6329,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-02FFAB348C5E0D829A33",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130348,
+            "workerPeakKiB": 67360,
+            "processes": 46,
+            "durationMs": 6054,
+            "wallMs": 6531,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-F3FDF755658421B57B93",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130240,
+            "workerPeakKiB": 67440,
+            "processes": 46,
+            "durationMs": 5590,
+            "wallMs": 6023,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-02FFAB348C5E0D829A33",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130308,
+            "workerPeakKiB": 67668,
+            "processes": 46,
+            "durationMs": 21885,
+            "wallMs": 22500,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-F3FDF755658421B57B93",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 126160,
+            "workerPeakKiB": 67708,
+            "processes": 46,
+            "durationMs": 35711,
+            "wallMs": 38122,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-02FFAB348C5E0D829A33",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130348,
+            "workerPeakKiB": 67816,
+            "processes": 46,
+            "durationMs": 50104,
+            "wallMs": 54410,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "upstream",
+            "evidence": {
+              "version": "1.3.1",
+              "id": "MC-F3FDF755658421B57B93",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130708,
+            "workerPeakKiB": 67928,
+            "processes": 46,
+            "durationMs": 26558,
+            "wallMs": 28093,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "generic",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-02FFAB348C5E0D829A33",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130044,
+            "workerPeakKiB": 67884,
+            "processes": 46,
+            "durationMs": 21147,
+            "wallMs": 23422,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          },
+          {
+            "arm": "adaptive",
+            "evidence": {
+              "version": "0.1.0-dev.0",
+              "id": "MC-02FFAB348C5E0D829A33",
+              "exitCode": 0,
+              "baseline": "passed",
+              "failedTests": [
+                [],
+                []
+              ],
+              "cases": [
+                {
+                  "id": "debit",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "double",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "eligible",
+                  "verdict": "passed-both"
+                },
+                {
+                  "id": "window",
+                  "verdict": "passed-both"
+                }
+              ],
+              "pending": [],
+              "mutation": {
+                "candidates": 4,
+                "unexecuted": 0,
+                "summary": {
+                  "detected": 2,
+                  "survived": 2,
+                  "review": 1,
+                  "excluded": 0,
+                  "invalid": 0,
+                  "flaky": 0,
+                  "timeouts": 0,
+                  "additional": 1,
+                  "denominator": 4,
+                  "score": 50,
+                  "augmentedScore": 75
+                },
+                "edits": [
+                  {
+                    "id": "M-fb122808a5eb6a77",
+                    "file": "debit.mjs",
+                    "from": "-",
+                    "to": "+",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-dfddd25131356945",
+                    "file": "double.mjs",
+                    "from": "*",
+                    "to": "/",
+                    "status": "detected",
+                    "detectedBy": null
+                  },
+                  {
+                    "id": "M-3667f672b184f4e4",
+                    "file": "eligible.mjs",
+                    "from": ">=",
+                    "to": ">",
+                    "status": "survived",
+                    "detectedBy": "eligible"
+                  },
+                  {
+                    "id": "M-d810a3597029574f",
+                    "file": "window.mjs",
+                    "from": "<=",
+                    "to": "<",
+                    "status": "survived",
+                    "detectedBy": null
+                  }
+                ]
+              }
+            },
+            "controllerPeakKiB": 130784,
+            "workerPeakKiB": 67948,
+            "processes": 46,
+            "durationMs": 18863,
+            "wallMs": 20026,
+            "firstTwo": {
+              "suiteDetected": 2,
+              "survived": 0,
+              "additional": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

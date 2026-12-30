@@ -1,4 +1,4 @@
-> Original evaluation proposal in Spanish. See [the actual study](benchmarks.md) for the executed protocol and results.
+> Original evaluation proposal in Spanish. See [the actual study](legacy-benchmarks.md) for the executed protocol and results.
 
 # Validación y publicación
 

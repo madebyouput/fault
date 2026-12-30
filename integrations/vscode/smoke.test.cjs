@@ -54,6 +54,13 @@ test("load a real saved survivor and skip stale source", async (t) => {
   assert.equal(item.line, 0);
   assert.equal(source.slice(item.start, item.end), "<=");
   assert.match(item.message, /Original suite missed/);
+  const scope = join(cwd, "node_modules", "@madebyouput");
+  mkdirSync(scope);
+  const scoped = join(scope, "fault");
+  mkdirSync(scoped);
+  await assert.rejects(inspect(cwd), "a broken scoped installation cannot fall back silently");
+  symlinkSync(join(pkg, "dist"), join(scoped, "dist"), "junction");
+  assert.deepEqual(await inspect(cwd), report);
   writeFileSync(join(cwd, file), source.replace("<=", "<"));
   const stale = await inspect(cwd);
   assert.equal(stale.skipped, 1);

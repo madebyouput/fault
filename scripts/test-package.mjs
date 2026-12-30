@@ -17,9 +17,9 @@ try {
   assert.equal(plan.name, "@madebyouput/fault");
   assert.match(plan.filename, /^madebyouput-fault-[a-z0-9.-]+\.tgz$/);
   for (const { path } of plan.files) {
-    assert.match(path, /^(?:dist\/(?:[a-z-]+\/)*[a-z-]+\.js|schemas\/[\w.-]+\.json|skills\/missedcase\/SKILL\.md|docs\/[a-zA-Z-]+\.md|examples\/(?:coupon|fault)\.mjs|brand\/readme-banner\.png|package\.json|LICENSE|README\.md|SECURITY\.md|CHANGELOG\.md)$/);
+    assert.match(path, /^(?:dist\/(?:[a-z-]+\/)*[a-z-]+\.js|schemas\/[\w.-]+\.json|benchmarks\/fault\/(?:(?:arm|node|run|revisit)\.mjs|corpus\.json)|skills\/(?:missedcase|fault)\/SKILL\.md|docs\/[a-zA-Z-]+\.md|examples\/(?:coupon|fault)\.mjs|brand\/readme-banner\.png|package\.json|LICENSE|README\.md|SECURITY\.md|CHANGELOG\.md)$/);
   }
-  for (const path of ["dist/cli.js", "dist/worker.js", "skills/missedcase/SKILL.md", "schemas/missedcase-report.v1.schema.json", ...["quality", "pr-review", "stateful", "metamorphic", "mock-audit", "refactors"].flatMap(name => [`dist/${name}.js`, `docs/${name}.md`])]) {
+  for (const path of ["dist/cli.js", "dist/worker.js", "skills/fault/SKILL.md", "benchmarks/fault/run.mjs", "benchmarks/fault/corpus.json","benchmarks/fault/arm.mjs","benchmarks/fault/node.mjs", "skills/missedcase/SKILL.md", "schemas/missedcase-report.v1.schema.json", ...["quality", "pr-review", "stateful", "metamorphic", "mock-audit", "refactors"].flatMap(name => [`dist/${name}.js`, `docs/${name}.md`])]) {
     assert.ok(plan.files.some(f => f.path === path), `Missing ${path}`);
   }
   const [pack] = JSON.parse(npm(root, "pack", "--pack-destination", dir, "--ignore-scripts", "--json"));

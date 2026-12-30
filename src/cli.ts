@@ -52,6 +52,7 @@ Usage   fault <command> [options]   (alias: missedcase)
   audit [--diff]           Review test suppression, literal answers and mock assertions
   explain [MC-ID]          Summarize reasons for a saved verdict
   compare MC-ID MC-ID      Compare two public runs by evidence ID
+  benchmark [--repeats N]  Compare generic and adaptive checks on synthetic revisions
 
   init                     Create a new missedcase.json without overwriting
   matrix --config FILE     Check independent combinations without Git
@@ -130,6 +131,7 @@ const options = {
   "max-processes": value,
   "max-iterations": value,
   repetitions: value,
+  repeats: value,
   seed: value,
   strategy: value,
   "min-score": value,
@@ -151,6 +153,7 @@ const allowed: Record<string, string> = {
   audit: "config base head worktree diff",
   explain: "",
   compare: "",
+  benchmark: "repeats",
   evaluate: "spec hidden head control record",
   design: "spec config case output",
   init: "config",
@@ -373,6 +376,16 @@ async function cli(args: string[]) {
   const file = v.config ?? configFile;
   if (!projectFile(file)) throw new Error("Choose a project-relative JSON configuration path.");
   switch (cmd) {
+    case "benchmark": {
+      const driver = new URL("../benchmarks/fault/run.mjs", import.meta.url);
+      const { benchmark, formatBenchmark } = await import(driver.href);
+      const measurements = await benchmark({
+        repeats: numeric("repeats", v.repeats ?? "3", 1, 20),
+      });
+      if (v.json) print(measurements);
+      else console.log(formatBenchmark(measurements));
+      return 0;
+    }
     case "audit": {
       const config =
         v.config || existsSync(inside(root, file))

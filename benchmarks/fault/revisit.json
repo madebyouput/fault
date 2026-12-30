@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "node": "v26.7.0",
+  "platform": "win32",
+  "head": "e883154c0f63967bc4e1d2e64cceeaf7bbbb3dc0",
+  "seed": 42,
+  "initial": "MC-5DFC10FAA49007BF1CCE",
+  "initialProcesses": 8,
+  "mutation": {
+    "detected": 0,
+    "survived": 3,
+    "review": 3,
+    "excluded": 0,
+    "invalid": 0,
+    "flaky": 0,
+    "timeouts": 0,
+    "additional": 0,
+    "denominator": 3,
+    "score": 0,
+    "augmentedScore": 0
+  },
+  "intervening": "MC-C15C3B5B2797AC14E043",
+  "rows": [
+    {
+      "adaptive": false,
+      "id": "MC-5DFC10FAA49007BF1CCE",
+      "processes": 8,
+      "reused": 0,
+      "durationMs": 1170
+    },
+    {
+      "adaptive": true,
+      "id": "MC-5DFC10FAA49007BF1CCE",
+      "processes": 2,
+      "reused": 3,
+      "durationMs": 521
+    },
+    {
+      "adaptive": true,
+      "id": "MC-5DFC10FAA49007BF1CCE",
+      "processes": 2,
+      "reused": 3,
+      "durationMs": 724
+    },
+    {
+      "adaptive": false,
+      "id": "MC-5DFC10FAA49007BF1CCE",
+      "processes": 8,
+      "reused": 0,
+      "durationMs": 1140
+    },
+    {
+      "adaptive": false,
+      "id": "MC-5DFC10FAA49007BF1CCE",
+      "processes": 8,
+      "reused": 0,
+      "durationMs": 1072
+    },
+    {
+      "adaptive": true,
+      "id": "MC-5DFC10FAA49007BF1CCE",
+      "processes": 2,
+      "reused": 3,
+      "durationMs": 599
+    }
+  ],
+  "changed": {
+    "revision": "0a81b931f3cc1f57c406af24e68a90fede26e44e",
+    "reused": 0
+  }
+}

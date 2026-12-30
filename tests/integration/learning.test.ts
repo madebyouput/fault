@@ -145,6 +145,12 @@ it("ranks survivors before a budget cut, excludes incremental hits and freezes r
   persist(r.root, reused, config);
   expect(reused.budget.reused).toHaveLength(1);
   expect(learnRun(r.root).observations).toEqual([]);
+  // An unrelated seed is now the latest, so only a validated older report can help.
+  persist(r.root, different, config);
+  const archived = await check(r.root, config, { adaptive: true, incremental: true, limits });
+  expect(archived.budget.reused).toEqual([survivor?.candidate.id]);
+  expect(archived.id).toBe(guided.id);
+  expect(archived.budget.processes).toBe(guided.budget.processes - 2);
   persist(r.root, guided, config);
   r.put(`.missedcase/learning/${first.id}.json`, "invalid");
   expect((await replay(r.root, config, guided.id)).id).toBe(guided.id);

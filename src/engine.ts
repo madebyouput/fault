@@ -106,18 +106,25 @@ export async function check(
   const reused: string[] = [];
   let cached: Report["mutation"] = null;
   if (options.incremental && !saved && original?.status === "passed") {
-    try {
-      const prior = readReport(root);
-      const key = (e: Report["environment"]) => digest({ ...e, git: e.git.head.tree });
-      if (
-        key(prior.environment) === key(env) &&
-        prior.settings.seed === settings.seed &&
-        prior.settings.limits.repetitions === settings.limits.repetitions &&
-        isDeepStrictEqual(prior.baseline, original)
-      )
-        cached = prior.mutation;
-    } catch {
-      // Missing, outdated or invalid cache entries require a fresh run.
+    for (const id of new Set([undefined, learned?.archive])) {
+      try {
+        const prior = readReport(root, id);
+        const key = (e: Report["environment"]) => digest({ ...e, git: e.git.head.tree });
+        if (
+          key(prior.environment) === key(env) &&
+          (!id ||
+            (isDeepStrictEqual(prior.environment, env) &&
+              isDeepStrictEqual(prior.review, review))) &&
+          prior.settings.seed === settings.seed &&
+          prior.settings.limits.repetitions === settings.limits.repetitions &&
+          isDeepStrictEqual(prior.baseline, original)
+        ) {
+          cached = prior.mutation;
+          if (cached) break;
+        }
+      } catch {
+        // Skip invalid cache entries. No learned score is itself evidence.
+      }
     }
   }
   const mutation = await mutations(

@@ -1,4 +1,4 @@
-name: MissedCase
+name: ouput fault_
 description: Check local regression evidence and expose a read-only job summary.
 inputs:
   scan:
@@ -19,12 +19,15 @@ inputs:
   enforce:
     description: Fail the step on functional failures or incomplete evidence
     default: 'false'
+  upload-artifact:
+    description: Upload the full report and summaries for reviewed synthetic public evidence only
+    default: 'false'
   artifact-name:
     description: Unique artifact name within this workflow run
     default: missedcase-evidence
 outputs:
   run-id:
-    description: Stable MissedCase identifier
+    description: Stable MC run identifier
     value: ${{ steps.check.outputs.run-id }}
   exit-code:
     description: 0 completed, 1 failure, 2 incomplete
@@ -47,7 +50,7 @@ runs:
       run: node "$GITHUB_ACTION_PATH/scripts/action.mjs"
     - name: Save this run's report and summaries
       id: archive
-      if: steps.check.outputs.run-id != ''
+      if: inputs.upload-artifact == 'true' && steps.check.outputs.run-id != ''
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.artifact-name }}
@@ -68,5 +71,5 @@ runs:
       if: inputs.enforce == 'true' && steps.check.outputs.exit-code != '0'
       shell: bash
       run: |
-        echo "MissedCase found a failure or incomplete evidence. See the job summary."
+        echo "ouput fault_ found a failure or incomplete evidence. See the job summary."
         exit 1

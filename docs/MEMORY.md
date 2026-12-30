@@ -91,3 +91,7 @@ local writer. Only use evidence from trusted projects.
 Use `fault memory review MC-ID M-ID false-positive` with real run and mutation identifiers. Other labels are `equivalent` and `confirmed`. Review applies only to a survivor or an equivalent within a tested domain. Each judgment has its own timestamp, evidence digest and revision under `.missedcase/dispositions/`. A later disagreement preserves earlier reviews. Both `memory insights` and `memory export` include these annotations. The engine applies no score adjustment or suppression.
 
 For a historical verified fix, `fault generate MC-ID --case ID` rechecks the public contract and tests a generated Node regression against both revisions. [Project DNA](project-dna.md) independently confirms historical inverse edits.
+
+## Revisiting an older check
+
+Use `fault verify --adaptive --incremental` to try a learned archive after the latest report no longer matches. This fallback is limited to committed dependency-free probe suites. The index can suggest a previous MC identifier. The engine reads the original report, checks its identity, full environment including Git revisions, review, seed, repeats and fresh baseline, then applies the existing mutation cache eligibility checks. It runs missing work normally. A review annotation can never authorize reuse. See the [revisit experiment](BENCHMARKS.md#follow-up-experiment-on-returning-to-a-known-revision).
