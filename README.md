@@ -1,10 +1,10 @@
-![ouput fault_ ? Passing tests is not proof.](brand/readme-banner.png)
+![ouput fault_ · Passing tests is not proof.](brand/readme-banner.png)
 
 # ouput fault_
 
 **Does the change satisfy the rule, or just the examples?** Fault checks JavaScript and TypeScript from developers and coding agents. Run visible examples and independent holdouts against one commit, check the answer key against a known-good revision, then use mutations and replay to strengthen the public suite.
 
-[Verification](docs/VERIFICATION.md) ? [Architecture](docs/ARCHITECTURE.md) ? [CLI](docs/cli.md) ? [Security](SECURITY.md) ? [MIT](LICENSE)
+[Verification](docs/VERIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [CLI](docs/cli.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
 ## Try it locally
 

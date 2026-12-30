@@ -70,7 +70,7 @@ function expand(plan: z.infer<typeof planSchema>) {
 }
 
 /** Expand the entire decision table before loading any implementation. */
-export async function matrix(root: string, file: string) {
+export function matrixExamples(root: string, file: string) {
   if (!projectFile(file) || !file.endsWith(".json"))
     throw new Error("Choose a project-relative JSON matrix file.");
   const input = readJson(root, file, 65536);
@@ -82,6 +82,11 @@ export async function matrix(root: string, file: string) {
     );
   const plan = parsed.data;
   const cases = expand(plan);
+  return { plan, cases };
+}
+
+export async function matrix(root: string, file: string) {
+  const { plan, cases } = matrixExamples(root, file);
   const bytes = Buffer.from(readText(root, plan.module));
   const tree = hash(bytes);
   const head = {

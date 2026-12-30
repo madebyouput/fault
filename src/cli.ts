@@ -2,15 +2,17 @@
 import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
+import { audit } from "./audit.js";
 import { type Limits, limitsSchema, profileSchema } from "./budget.js";
 import { configFile, configSchema, init, loadConfig } from "./config.js";
 import { annotate, dispositions } from "./dispositions.js";
 import { check, type Options } from "./engine.js";
-import { evaluate } from "./evaluate.js";
+import { design, evaluate, replayPrivate } from "./evaluate.js";
 import { generate } from "./generate.js";
 import { git, revision } from "./git.js";
 import { history, learn } from "./history.js";
 import { onStop, readEvent } from "./hook.js";
+import { compare, explain } from "./insights.js";
 import { learningMemory, learnRun } from "./learning.js";
 import { matrix } from "./matrix.js";
 import { serve } from "./mcp.js";
@@ -43,7 +45,13 @@ Usage   fault <command> [options]   (alias: missedcase)
 
   evaluate --spec FILE --hidden FILE [--head REF] [--control REF]
                            Compare visible and held-out examples on a Git commit
-                           Use an external hidden file and optional known-good control
+                           Add --record FILE only in private evaluator storage
+  design --spec FILE --config MATRIX --case ID --output FILE
+                           Generate withheld examples without a checkout
+  replay --record FILE     Repeat a private evaluation and compare observations
+  audit [--diff]           Review test suppression, literal answers and mock assertions
+  explain [MC-ID]          Summarize reasons for a saved verdict
+  compare MC-ID MC-ID      Compare two public runs by evidence ID
 
   init                     Create a new missedcase.json without overwriting
   matrix --config FILE     Check independent combinations without Git
@@ -110,6 +118,8 @@ const options = {
   spec: value,
   hidden: value,
   control: value,
+  record: value,
+  output: value,
   profile: value,
   base: value,
   head: value,
@@ -138,7 +148,11 @@ const options = {
 const checkFlags =
   "profile base head worktree diff timeout max-mutants max-processes max-iterations repetitions seed strategy min-score ci incremental";
 const allowed: Record<string, string> = {
-  evaluate: "spec hidden head control",
+  audit: "config base head worktree diff",
+  explain: "",
+  compare: "",
+  evaluate: "spec hidden head control record",
+  design: "spec config case output",
   init: "config",
   matrix: "config",
   stateful: "config",
@@ -159,7 +173,7 @@ const allowed: Record<string, string> = {
   verify: `config ${checkFlags} adaptive`,
   learn: "config",
   scan: `config ${checkFlags}`,
-  replay: "config scan",
+  replay: "config scan record",
   history: "config learn case limit head",
   memory: "",
   report: "format",
@@ -342,20 +356,47 @@ async function cli(args: string[]) {
   for (const key of Object.keys(v))
     if (!["json", "no-color", "verbose", ...(allowed[cmd] ?? "").split(" ")].includes(key))
       throw new Error(`--${key} is not valid for ${cmd}. Run fault --help.`);
+  if (cmd === "replay" && v.record !== undefined) {
+    if (!v.record || rest.length || v.scan || v.config !== undefined)
+      throw new Error("Use replay --record FILE alone for private evidence.");
+    const result = await replayPrivate(root, v.record);
+    print(result);
+    return result.exitCode;
+  }
+  const count = cmd === "compare" ? 2 : ["replay", "generate", "post-review"].includes(cmd) ? 1 : 0;
   if (
-    (["replay", "generate", "post-review"].includes(cmd) && rest.length !== 1) ||
-    (["report", "learn"].includes(cmd) && rest.length > 1) ||
-    (!["replay", "generate", "report", "memory", "post-review", "learn"].includes(cmd) &&
-      rest.length)
+    ["report", "learn", "explain"].includes(cmd)
+      ? rest.length > 1
+      : cmd !== "memory" && rest.length !== count
   )
     throw new Error(`Unexpected arguments for ${cmd}. Run fault --help for usage.`);
   const file = v.config ?? configFile;
   if (!projectFile(file)) throw new Error("Choose a project-relative JSON configuration path.");
   switch (cmd) {
+    case "audit": {
+      const config =
+        v.config || existsSync(inside(root, file))
+          ? loadConfig(root, file)
+          : configSchema.parse({ version: 1 });
+      const result = audit(root, config, checkOptions(v));
+      print(result);
+      return result.exitCode;
+    }
+    case "explain":
+      print(explain(readReport(root, rest[0])));
+      return 0;
+    case "compare":
+      print(compare(readReport(root, rest[0]), readReport(root, rest[1])));
+      return 0;
+    case "design":
+      if (!v.spec || !v.config || !v.case || !v.output)
+        throw new Error("Use design --spec FILE --config MATRIX --case ID --output FILE.");
+      print(design(root, v.spec, v.config, v.output, v.case));
+      return 0;
     case "evaluate": {
       if (!v.spec || !v.hidden)
         throw new Error("Provide --spec FILE and --hidden FILE from the evaluator environment.");
-      const result = await evaluate(root, v.spec, v.hidden, v.head, v.control);
+      const result = await evaluate(root, v.spec, v.hidden, v.head, v.control, v.record);
       if (v.json) print(result);
       else {
         console.log(`ouput fault_  ${result.verdict}  ${result.revision.slice(0, 12)}`);

@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { configSchema } from "../../src/config.js";
 import { check } from "../../src/engine.js";
-import { learningMemory, learnRun } from "../../src/learning.js";
+import { snapshots } from "../../src/git.js";
+import { learningMemory, learnRun, priorities } from "../../src/learning.js";
 import { replay } from "../../src/replay.js";
 import { persist } from "../../src/report.js";
 import { repo } from "../repository.js";
@@ -50,8 +51,10 @@ it("prioritizes repeated failures, ignores unrelated edits and drops stale depen
   const file = `.missedcase/learning/${run.run}.json`;
   const json = readFileSync(join(r.root, file), "utf8");
   expect(json).not.toMatch(/synthetic-private-example|control|Never copy/);
-  const guided = await check(r.root, config, { adaptive: true });
+  // One complete case fits. All remaining work must still be reported.
+  const guided = await check(r.root, config, { adaptive: true, limits: { maxProcesses: 8 } });
   expect(guided.cases.map((c) => c.id)).toEqual(["dependent", "independent", "ordinary"]);
+  expect(guided.budget.partial).toBe(true);
   expect(guided.exitCode).toBe(result.exitCode);
   persist(r.root, guided, config);
   learnRun(r.root);
@@ -63,9 +66,11 @@ it("prioritizes repeated failures, ignores unrelated edits and drops stale depen
   expect(memory.stale).toHaveLength(2);
   expect(memory.stale[0]).toMatchObject({ id: "dependent", reason: "dependencies" });
   expect(memory.risks[0]?.module).toBe("independent.js");
-  expect((await check(r.root, config, { adaptive: true })).cases[0]?.id).toBe("independent");
+  const pair = snapshots(r.root, { worktree: false });
+  const active = priorities(pair, config, result.environment, result.review, result.settings);
+  expect([...(active?.cases.keys() ?? [])]).toEqual(["independent"]);
   r.put("independent.js", ok);
-  expect(learningMemory(r.root).stale.filter((s) => s.reason === "source")).toHaveLength(2);
+  expect(learningMemory(r.root).stale.filter((s) => s.reason === "source")).toHaveLength(1);
   r.put("bridge.js", "export {ok} from './ordinary.js'");
   expect(learningMemory(r.root).dependencyChanges[0]).toMatchObject({
     added: [{ from: "bridge.js", to: "ordinary.js" }],

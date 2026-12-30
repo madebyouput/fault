@@ -1,6 +1,6 @@
 # Changelog
 
-## ouput fault_ ? Unreleased
+## ouput fault_ · Unreleased
 
 - Fork MissedCase 1.3.1 with its original MIT license and legacy CLI alias. Add independent evaluation, an optional reference control and a reproducible coupon demo.
 

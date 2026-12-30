@@ -28,3 +28,11 @@ For a stable expectation checked on both revisions with passing controls, these 
 A failed control, missing module dependency, timeout or ambiguous failure cannot establish a fix. Inconsistent repeated observations can produce `flaky`. A passing assertion on a new module without a compatible base yields `candidate-only`. Two exports compared within one revision can reveal a `difference`. A historical interpretation also requires checking the case's `mode` and the actual revisions.
 
 A requirement can be wrong. A test can express a different rule. Inspect its assertion, control and actual outputs before relying on a verdict. See [limitations](limitations.md).
+
+## Independent review and learning
+
+`design` imports only a reviewed matrix and specification. `evaluate` uses the existing session with fixed limits and no local dependencies, passes arguments to the worker and keeps comparisons in the controller. A private receipt is opt-in and excluded from standard reports, agent APIs and [learning](MEMORY.md). The user controls both the evaluator and the operating-system boundary. Node [permissions](https://nodejs.org/api/permissions.html) restrict ordinary access. They cannot contain a hostile program. Disposable copies and process timeouts do not replace isolation.
+
+[Reward hacking research](https://openai.com/safety-alignment/how-we-detect-frontier-model-misalignment/) describes tests weakened to improve a measured score. Separately owned examples, a reference control and review of test changes address different parts of that risk. A disparity alone cannot establish motive.
+
+The [incremental mutation approach in StrykerJS](https://stryker-mutator.io/docs/stryker-js/incremental/) informed our distinction between reusing observations and changing their order. `--adaptive` prioritizes eligible observations. `--incremental` is a separate opt-in to the upstream cache with environment, tree, baseline and candidate checks. Use fresh checks for release decisions. We evaluated [Node's SQLite interface](https://nodejs.org/api/sqlite.html) against atomic per-run JSON. JSON keeps this first format directly inspectable using existing validation and storage. A large history may justify an indexed backend once profiling shows a need.

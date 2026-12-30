@@ -135,6 +135,10 @@ function suitePin(files: string[], pin: (file: string) => string) {
   return digest(files.map((f) => [f, pin(f)]));
 }
 
+function probeModules(suite: Extract<Config["suite"], { runner: "probe" }>) {
+  return [...new Set(suite.tests.map((t) => t.module))].sort();
+}
+
 function projectConfig(root: string) {
   if (existsSync(inside(root, configFile))) return loadConfig(root);
   return undefined;
@@ -231,6 +235,12 @@ export function learnRun(root: string, id?: string, supplied?: Config) {
       m.witness?.args,
     );
   }
+  const suiteFiles =
+    report.baseline?.runner === "probe"
+      ? config?.suite?.runner === "probe"
+        ? probeModules(config.suite)
+        : undefined
+      : report.baseline?.files;
   const data = learning.parse({
     version: 1,
     provenance: "check",
@@ -243,16 +253,17 @@ export function learnRun(root: string, id?: string, supplied?: Config) {
     runtimeSha256: runtime(report.environment),
     planSha256: report.review.planSha256,
     seed: report.settings.seed,
-    suiteSha256: report.baseline ? suitePin(report.baseline.files, pin) : null,
+    suiteSha256: suiteFiles ? suitePin(suiteFiles, pin) : null,
     processes: report.budget.processes,
     durationMs: report.budget.durationMs,
     observations,
     dependencies: edges(),
   });
   assertPublicData(data);
-  if (Buffer.byteLength(JSON.stringify(data, null, 2)) > 7 * 1024 * 1024)
+  const record = { data, sha256: digest(data) };
+  if (Buffer.byteLength(JSON.stringify(record, null, 2)) >= 8 * 1024 * 1024)
     throw new Error("Learning record too large. Narrow the check before learning.");
-  saveLocal(root, `learning/${data.run}.json`, { data, sha256: digest(data) });
+  saveLocal(root, `learning/${data.run}.json`, record);
   return data;
 }
 
@@ -293,10 +304,14 @@ function invalidated(
 ) {
   const { config } = context ?? {};
   const suite = config?.suite;
-  const suiteSha =
-    suite && suite.runner !== "probe"
-      ? suitePin([...head.files.keys()].filter((f) => matches(f, suite.files)).sort(), pin)
-      : null;
+  const suiteSha = !suite
+    ? null
+    : suitePin(
+        suite.runner === "probe"
+          ? probeModules(suite)
+          : [...head.files.keys()].filter((f) => matches(f, suite.files)).sort(),
+        pin,
+      );
   const ancestors = new Map<string, boolean>();
   const status = new Map<Observation, string>();
   function reachable(commit: string) {
@@ -322,9 +337,13 @@ function invalidated(
         : null;
     for (const o of run.observations) {
       if (reason) status.set(o, reason);
-      else if (o.kind === "mutation" && suiteSha && run.suiteSha256 !== suiteSha)
+      else if (!head.files.has(o.module) || o.sourceSha256 !== hash(head.files.get(o.module) ?? ""))
+        status.set(o, "source");
+      else if (
+        o.kind === "mutation" &&
+        (suiteSha && run.suiteSha256 ? run.suiteSha256 !== suiteSha : run.tree !== head.tree)
+      )
         status.set(o, "suite");
-      else if (o.sourceSha256 !== hash(head.files.get(o.module) ?? "")) status.set(o, "source");
       else if (
         o.dependenciesSha256 !==
         digest([pin(o.module), ...(o.kind === "case" ? caseInputs(config, o.id, pin) : [])])

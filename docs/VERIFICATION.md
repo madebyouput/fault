@@ -95,3 +95,33 @@ Require this step to succeed. Keep the cases out of shared caches, public artifa
 - Each complete observation requires two matching runs in fresh processes. Allow up to 5 seconds per process and a 120-second execution budget per revision. Slow runs can exhaust that budget before reaching the example cap.
 - Preserve the evaluator version, candidate commit, runtime and both original input files privately for a repeat run. A redacted result alone cannot reconstruct the hidden examples.
 - Keep [mutation testing](mutation-testing.md) and [replay](replay.md) on public evidence. Once a gap is confirmed, add a public regression test and replace any disclosed holdout cases. Use [agent tools](agent-skills.md) to investigate the public regression.
+
+## Generate cases before seeing the patch
+
+1. The product owner approves the spec, interface and visible examples.
+2. The developer receives only that brief. A separate reviewer receives the same brief without a diff or repository.
+3. In an evaluator-only directory, the reviewer writes a [decision table](matrix.md). Copy the exact `module`, `export` and `criterion` from the delivery spec above. Use the following additional fields.
+
+```json
+{
+  "version": 1,
+  "axes": [[4900, 5100]],
+  "rules": [{ "when": [{ "arg": 0, "atLeast": 5000 }], "expected": 0 }],
+  "otherwise": 500
+}
+```
+
+4. Run `fault design --spec spec.json --config table.json --case free-delivery --output cases.json`. The deterministic matrix engine expands boundary neighbors, rejects overlapping rules and checks shared answers. The output omits visible examples. It creates a new relative file and prints only a count and the requirement ID. No Git repository or implementation is required. For multiple rules identified by different IDs, combine their `cases` arrays into one version 1 file. The evaluator validates coverage and rejects duplicate inputs across IDs.
+5. The deterministic worker receives only the target and arguments. The evaluation controller compares answers outside the worker. Give developers a reviewed public regression after retiring a disclosed example.
+
+## Replay private evidence
+
+For reproducible review, add `--record /private/evaluator/run.json` to `evaluate`. The new file must be outside the checkout and worker read roots. It contains **both complete plans and actual observations**, the revision, optional control, seed, limits, tool and Node versions, platform and verdict. The default leaves no such file. Use synthetic data only, restrict access at the operating system level, and never upload it or include it in agent context.
+
+Run `fault replay --record /private/evaluator/run.json` from the original project root. Replay checks the record digest, runtime, pinned revisions, verdicts and repeated values. A matched failing run still exits 1. Divergence, unsupported input or missing evidence exits 2. Each trace is ordered by requirement, visible examples then hidden examples, with one array of observations per example. Missing observations can have empty arrays. A digest detects accidental changes. Only replay trusted evidence on trusted code. The record is limited to 64 MiB.
+
+For public runs use `fault explain MC-ID`, `fault compare MC-LEFT MC-RIGHT` and `fault replay MC-ID`. Compare shows presence and status changes keyed by case, property or mutation ID, even if configurations differ. Check the configuration and seed flags before interpreting a difference. See [public replay](replay.md) for runtime requirements.
+
+## Review a suspicious pass
+
+`fault audit --base main --json` inspects syntax without executing the project. It reuses the mock analyzer and surfaces removed test files, fewer recognized assertions, identical comparison operands, skipped or focused tests, early exits, environment writes, empty catch blocks and literal equality branches. Findings include only paths, lines and signal names. The command exits 0 for completed analysis, even with findings, or 2 for skipped files. An equality branch can be valid business logic. Custom wrappers, aliased assertions and indirect side effects may escape analysis. Review [mock limitations](mock-audit.md) and test suspected behavior with a separate expectation.
