@@ -20,8 +20,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         node: ['24.24.0', '26.15.1']
+        # Split macOS across hosted pools so both jobs don't depend on ARM64 capacity.
+        include:
+          - os: macos-latest
+            node: '24.24.0'
+          - os: macos-26-intel
+            node: '26.15.1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -2,6 +2,8 @@
 
 The [Verify workflow](../.github/workflows/verify.yml) runs tests across operating systems, installs the archive on Node 24 and 26 and exercises the [composite action](../action.yml). Its evidence job checks the portable path contract in [missedcase.json](../missedcase.json). The job summary identifies the revision, run ID and observed results. A commit with no applicable operators has no mutation score. This action handles public checks. Run [independent evaluation](VERIFICATION.md) on a separate evaluator-controlled runner.
 
+The macOS matrix runs Node 24 on Apple Silicon and Node 26 on Intel to avoid relying on a single hosted runner pool. Both run the same verification and package tests. A successful Intel run covers Node 26 on macOS x64. It leaves Node 26 on ARM64 unverified.
+
 ## Add a check to a trusted repository
 
 Install a reviewed local archive of `@madebyouput/fault` as a dev dependency, commit a reproducible lockfile and configure the [baseline and cases](configuration.md). Make the archive available at the recorded path in CI. The action runs the installed CLI, falling back to a local `missedcase` package only when the scoped package is absent. In the fork itself use `npm run build` and `uses: ./`. For another repository, replace `REVIEWED_COMMIT_SHA` below with the full commit ID of the reviewed fork. The action performs no install or build.
