@@ -140,9 +140,24 @@ Omit `--diff` to inspect all selected files. Even with `--diff`, a current setti
 | Signal | What to review |
 | --- | --- |
 | `blood-default-seed-range` | A single `u64` test parameter used directly as `seed % N` for a decimal literal N above 8. [Blood 0.0.28](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/testing.md) defaults to seeds 0–7. Check the actual CI flags and add an explicit boundary assertion or bounded sweep. |
+| `blood-correlated-seed` | Two top-level `let` bindings in the same seeded test take the same parameter modulo non-coprime sizes. If all pairs should be possible, use independent indices. See the packing experiment below. |
 | `blood-skip`, `blood-fewer-tests` | An explicit `@skip(...)` or fewer named tests in a `.blood` file. Review whether another test covers the same requirement. |
 | `rattle-proofs-disabled` | A direct `rattle_binary` or `rattle_library` rule in `BUILD.bazel` explicitly sets `proved = False`. Confirm a separate verified build exists. |
 | `rattle-fewer-ensures` | A `.rt` file has fewer explicit postconditions. Inspect the original specification and its replacement. |
 | `rattle-fewer-total`, `rattle-removed-total-default`, `rattle-partial` | Fewer function or crate totality annotations, or an explicit partial annotation. Check the effective [crate defaults and termination requirements](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md#contracts). |
 
 Counts are per path, including deletions, with line 1 for file-level findings. Moves can trigger warnings. Replacements with equal counts can hide changes. The tokenizer does not resolve bindings, macros, interpolation, AnTT propositions, command-line flags or indirect Bazel settings. A passing sweep can still trigger a range warning. The signal describes the test under default seeds, independently of its outcome. Execution, mutation and replay in Fault remain JS/TS features.
+
+### Packing experiment
+
+For two independent choices with small positive sizes A and B, `seed % A` and `seed % B` repeat after lcm(A, B) seeds. When they share a factor, some pairs are unreachable regardless of the number of repetitions. Adding a constant offset to either choice preserves the gap. Use `seed % A` and `(seed / A) % B` over seeds from 0 through A × B − 1 for a small product that fits in the seed type. Check the joint distribution if you expect something other than a full Cartesian product.
+
+The rule recognizes direct assignments with literal decimal moduli representable as safe integers, optionally followed by a positive literal addition. It does not follow aliases, nested scopes, helper functions or arbitrary arithmetic. More than 128 distinct eligible moduli in a test cause a skip. A correlation may be intentional. Fault suggests an alternative and leaves the test unchanged.
+
+To reproduce from a trusted source checkout after building, run `node examples/blood/packing.mjs /path/to/blood` with Blood 0.0.28. The standalone demo uses the Blood VM offline in a temporary Git repository. The audit itself never invokes Blood. The synthetic test requests the minimum number of boxes for one to eight items and capacities of one or two. Both values can vary independently.
+
+1. The correlated generator passes 1,000,000 iterations covering eight distinct pairs. It always chooses capacity one for odd quantities. Fault flags the second binding.
+2. Change only the generator. The ninth case needs one box for one item at capacity two. The implementation returns zero. Blood replay confirms the failure and Fault no longer flags the generator.
+3. Use ceiling division on the small input domain. All 16 pairs pass with the corrected generator.
+
+This demonstrates a test-design mistake in synthetic code. It does not measure failure rates in Blood projects or establish a compiler defect.

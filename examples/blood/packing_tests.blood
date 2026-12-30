@@ -1,0 +1,9 @@
+fn boxes(units: u64, capacity: u64) -> u64 { units / capacity }
+
+test "packing" (seed: u64) {
+    let units = seed % 8 + 1
+    let capacity = seed % 2 + 1
+    let count = boxes(units, capacity)
+    assert count * capacity >= units
+    assert count * capacity < units + capacity
+}

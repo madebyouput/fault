@@ -56,10 +56,31 @@ function has(items: Token[], start: number, ...words: string[]) {
   return words.every((word, i) => items[start + i]?.value === word);
 }
 
+function haveCommonFactor(a: number, b: number) {
+  while (b) [a, b] = [b, a % b];
+  return a > 1;
+}
+
+// Only direct let bindings in the test body. Literal offsets
+// preserve the number of reachable pairs. Division or mixing the seed may not.
+function directBinding(items: Token[], i: number) {
+  if (items[i - 3]?.value !== "let" || items[i - 1]?.value !== "=") return false;
+  let end = i + 3;
+  if (items[end]?.value === "+" && /^\d+$/.test(items[end + 1]?.value ?? "")) end += 2;
+  const next = items[end];
+  return (
+    next &&
+    (next.value === "}" ||
+      next.value === ";" ||
+      (next.line !== items[i]?.line && ["let", "assert"].includes(next.value)))
+  );
+}
+
 function blood(items: Token[]) {
   const signals: Signal[] = [];
   let depth = 0;
   let seed: string | undefined;
+  const periods = new Set<number>();
   for (const [i, item] of items.entries()) {
     if (has(items, i, "@", "skip", "(")) signals.push({ line: item.line, signal: "blood-skip" });
     if (has(items, i, "test", '""', "(") && has(items, i + 4, ":", "u64", ")", "{"))
@@ -67,12 +88,25 @@ function blood(items: Token[]) {
     if (item.value === "{") depth++;
     if (item.value === "}") {
       depth--;
-      if (depth === 0) seed = undefined;
+      if (depth === 0) {
+        seed = undefined;
+        periods.clear();
+      }
     }
     if (!depth || !seed || !has(items, i, seed, "%") || items[i - 1]?.value === ".") continue;
     const modulus = items[i + 2]?.value;
-    if (modulus && /^\d[\d_]*$/.test(modulus) && Number(modulus.replaceAll("_", "")) > 8)
-      signals.push({ line: item.line, signal: "blood-default-seed-range" });
+    if (!modulus || !/^\d[\d_]*$/.test(modulus)) continue;
+    const n = Number(modulus.replaceAll("_", ""));
+    if (n > 8) signals.push({ line: item.line, signal: "blood-default-seed-range" });
+    if (depth !== 1 || n < 2 || !Number.isSafeInteger(n) || !directBinding(items, i)) continue;
+    // A pair repeats every lcm(a,b) seeds, fewer than a*b if gcd(a,b) > 1.
+    for (const prior of periods) {
+      if (!haveCommonFactor(prior, n)) continue;
+      signals.push({ line: item.line, signal: "blood-correlated-seed" });
+      break;
+    }
+    periods.add(n);
+    if (periods.size > 128) throw new Error();
   }
   return signals;
 }

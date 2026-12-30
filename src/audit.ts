@@ -130,7 +130,9 @@ export function audit(root: string, config: Config, opts: Options, language?: Au
     scanned,
     findings,
     skipped: [...skipped],
-    interpretation: "Review signals only. Confirm behavior with independent examples.",
+    interpretation: findings.some((finding) => finding.signal === "blood-correlated-seed")
+      ? "Review whether both inputs should vary independently. For small domains A and B, try seed % A and (seed / A) % B over A * B consecutive seeds. Confirm with an independent assertion."
+      : "Review signals only. Confirm behavior with independent examples.",
     exitCode: skipped.size ? 2 : 0,
   };
 }
