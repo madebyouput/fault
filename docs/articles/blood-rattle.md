@@ -40,7 +40,7 @@ Como control cambiamos únicamente la condición de la función a `hour <= 18`. 
 
 El fallo estaba en nuestro ejemplo. Blood hizo lo que documenta y su propio replay nos permitió demostrarlo. La conclusión vale para esta forma de generar horas. Otros generadores y otras opciones de ejecución recorren entradas diferentes.
 
-## Qué cambiaría con una prueba formal
+## Qué pasó cuando pedimos una prueba formal
 
 En [Rattle, de Anthropic](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md#contracts), podemos escribir una condición que debe satisfacer el resultado y demostrarla para todas las entradas admitidas. Eso cambia la pregunta que conviene hacer en una revisión.
 
@@ -48,7 +48,13 @@ Imaginá que el contrato solo exige que un cupón aceptado tenga una hora menor 
 
 Una poscondición `ensures` se aplica cuando la función retorna. Si también importa que termine y no entre en pánico, hay que revisar las garantías de `#[total]` y sus supuestos. Y antes de interpretar una compilación exitosa hay que comprobar que se pidieron las demostraciones. La [guía de compilación](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md#setting-up-a-crate) documenta que una regla con `proved = False` las omite.
 
-Probamos el análisis estático de Fault con [un ejemplo oficial de Rattle](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/separate/a). Su código y su regla de compilación originales no generaron avisos. Sobre copias en memoria quitamos una poscondición y desactivamos las demostraciones en Bazel. Fault señaló ambos cambios. No compilamos Rattle ni demostramos el ejemplo del cupón en AnTT. El contrato del cupón es un ejercicio lógico.
+En [nuestro experimento en Linux](https://github.com/madebyouput/fault/actions/runs/52818549887/job/163498160997) acotamos el problema a las horas de 0 a 18. El [contrato de Rattle](../../examples/rattle/src/lib.rt) exigía dos cosas. La respuesta debía ser un número sin signo menor que dos y debía valer uno para todas las horas admitidas. No hicimos ninguna afirmación sobre las horas posteriores.
+
+Rattle aceptó la función correcta. Al introducir el error de límite, rechazó la demostración. Entonces quitamos solo la segunda exigencia. La función defectuosa volvió a pasar la verificación formal y el ejecutable devolvió cero a las 18. Las demostraciones siguieron activadas en todo momento. Fault avisó de la pérdida de una poscondición al comparar las dos versiones.
+
+## Antecedentes públicos
+
+El [issue 9090 de Blood](https://github.com/anomalyco/blood/issues/9090) ya mostró dos pruebas que pasaban con ocho casos y fallaban con más semillas, en una investigación sobre otro parámetro de la CLI. El [issue 1695 de Rattle](https://github.com/anthropics/rattle/issues/1695) describe contratos insuficientes detectados con un modelo independiente. [rattle-audit](https://github.com/dhruvildarji/rattle-audit) y [Contract Diff](https://github.com/rattle-stack/contract-diff) también revisan cambios de garantías. Nuestro aporte es una reproducción comparativa con el mismo límite horario. Ninguno de estos resultados demuestra un defecto de los compiladores.
 
 ## Qué sumamos a ouput fault_
 

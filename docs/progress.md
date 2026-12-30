@@ -32,3 +32,7 @@ The package remains a development build. Native client sessions and hostile-code
 Added opt-in static checks using Git snapshots. On Windows x64, Blood 0.0.28 in VM mode with verdict caching disabled passed the default eight cases for the synthetic coupon bug. Two expanded runs and replays failed at seed 18. The corrected control passed all 24 cases. Rattle was assessed statically only. The original separate/a example at 3237c149 produced no findings in its library and BUILD.bazel. In-memory changes to remove a postcondition and disable proofs triggered both expected signals. See the [experiment](articles/blood-rattle.md).
 
 Local verification passed 191 tests with five visual skips. The separate visual run passed all seven tests including those five. Archive installation and the standard demo passed. No runner permissions or verification verdicts changed.
+
+## 7 - Rattle on Linux
+
+The first workflow stopped at the version check with exit 141. Capturing the version before matching it fixed the pipeline. [Run 52818549887](https://github.com/madebyouput/fault/actions/runs/52818549887) passed the Fault audit and all four native controls with the pinned community build of Rattle 3237c149. See [CI](ci.md#rattle-on-linux) for the exact scope and [public precedents](articles/blood-rattle.md#antecedentes-públicos) for related work.

@@ -4,6 +4,12 @@ The [Verify workflow](../.github/workflows/verify.yml) runs tests across operati
 
 The macOS matrix runs Node 24 on Apple Silicon and Node 26 on Intel to avoid relying on a single hosted runner pool. Both run the same verification and package tests. A successful Intel run covers Node 26 on macOS x64. It leaves Node 26 on ARM64 unverified.
 
+## Rattle on Linux
+
+The manual [Rattle Linux workflow](../.github/workflows/rattle.yml) checks a synthetic contract change with the built Fault CLI, then runs [the coupon experiment](../examples/rattle/check.sh) on Ubuntu x86-64 with AVX2. Run `gh workflow run rattle.yml --repo madebyouput/fault --ref main` from a reviewed revision of this fork. The workflow uses the unofficial [rattle-tools 0.2.0 full image](https://github.com/rattle-tools/rattle-toolchain), pinned by Linux image digest. It checks the embedded compiler hash and upstream revision. The non-root container has no network, no extra capabilities, and only the example directory mounted read-only. Standard library proof results come from the image. This is a trust assumption, not a source bootstrap.
+
+The [successful run](https://github.com/madebyouput/fault/actions/runs/52818549887) accepted the full contract, rejected the boundary mutation with a proof goal, accepted the same mutation under the weaker range-only contract, then compiled and ran the latter with proofs enabled. It returned 0 at hour 18. The original precondition covers only unsigned hours below 19. The host-side audit is independent of the compiler and does not evaluate propositions.
+
 ## Add a check to a trusted repository
 
 Install a reviewed local archive of `@madebyouput/fault` as a dev dependency, commit a reproducible lockfile and configure the [baseline and cases](configuration.md). Make the archive available at the recorded path in CI. The action runs the installed CLI, falling back to a local `missedcase` package only when the scoped package is absent. In the fork itself use `npm run build` and `uses: ./`. For another repository, replace `REVIEWED_COMMIT_SHA` below with the full commit ID of the reviewed fork. The action performs no install or build.
