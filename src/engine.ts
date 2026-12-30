@@ -4,6 +4,7 @@ import { Budget, type Limits, limitsFor, type Profile } from "./budget.js";
 import type { Config } from "./config.js";
 import { explore } from "./exploration.js";
 import { type Pair, snapshots } from "./git.js";
+import { priorities } from "./learning.js";
 import { recall } from "./memory.js";
 import { mutations } from "./mutation/run.js";
 import {
@@ -21,6 +22,7 @@ import { Session } from "./session.js";
 import { verifyCase } from "./verify.js";
 
 export interface Options {
+  adaptive?: boolean | undefined;
   incremental?: boolean | undefined;
   scan?: { added: number; notes: string[] } | undefined;
   head?: string | undefined;
@@ -88,9 +90,15 @@ export async function check(
     (frozenOrder.size !== config.cases.length || config.cases.some((c) => !frozenOrder.has(c.id)))
   )
     throw new Error("Saved case IDs differ. Restore the matching configuration.");
+  const learned =
+    !saved && options.adaptive ? priorities(pair, config, env, review, settings) : undefined;
   const order = saved
     ? [...config.cases].sort((a, b) => (frozenOrder.get(a.id) ?? 0) - (frozenOrder.get(b.id) ?? 0))
-    : [...config.cases].sort((a, b) => Number(preferred.has(b.id)) - Number(preferred.has(a.id)));
+    : [...config.cases].sort(
+        (a, b) =>
+          Number(preferred.has(b.id)) - Number(preferred.has(a.id)) ||
+          (learned?.cases.get(b.id) ?? 0) - (learned?.cases.get(a.id) ?? 0),
+      );
   const cases = [];
   for (const c of order) cases.push(await verifyCase(s, c));
   const original = await baseline(s, !!settings.scan?.added);
@@ -122,6 +130,7 @@ export async function check(
     saved?.mutation,
     cached,
     reused,
+    learned?.mutations,
   );
   const observations = {
     environment: env,

@@ -275,6 +275,7 @@ export async function mutations(
   previous?: MutationReport | null,
   cached?: MutationReport | null,
   reused: string[] = [],
+  priorities?: ReadonlyMap<string, number>,
 ): Promise<MutationReport | null> {
   if (
     !s.config.suite ||
@@ -289,6 +290,13 @@ export async function mutations(
   const results: MutationResult[] = [];
   const limits = thresholds(s.config, scope);
   const selected = previous ? frozenSelection(scope.list, previous) : rank(s, scope.list, strategy);
+  if (!previous && priorities?.size) {
+    selected.sort(
+      (a, b) =>
+        Number(!!b.origin) - Number(!!a.origin) ||
+        (priorities.get(b.candidate.id) ?? 0) - (priorities.get(a.candidate.id) ?? 0),
+    );
+  }
   if (!previous && limits.size) {
     // Give each protected file one turn before spending the budget on a second variant.
     const turns = new Map<string, number>();

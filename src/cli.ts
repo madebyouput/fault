@@ -4,12 +4,14 @@ import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Limits, limitsSchema, profileSchema } from "./budget.js";
 import { configFile, configSchema, init, loadConfig } from "./config.js";
+import { annotate, dispositions } from "./dispositions.js";
 import { check, type Options } from "./engine.js";
 import { evaluate } from "./evaluate.js";
 import { generate } from "./generate.js";
 import { git, revision } from "./git.js";
 import { history, learn } from "./history.js";
 import { onStop, readEvent } from "./hook.js";
+import { learningMemory, learnRun } from "./learning.js";
 import { matrix } from "./matrix.js";
 import { serve } from "./mcp.js";
 import { cards, forget, remember } from "./memory.js";
@@ -59,7 +61,11 @@ Usage   fault <command> [options]   (alias: missedcase)
   mcp                      Serve read-only report summaries over stdio
   doctor                   Check Git, the runtime, configuration and runner
   review [--freeze]        Show a requirements brief or pin the reviewed cases
-  check [--diff]           Run the configured suite, cases and scoped mutations
+  verify [--diff]          Run the configured suite, cases and mutations (alias: check)
+  learn [MC-<id>]          Index public evidence for future prioritization
+  memory insights          Inspect learned risk, cost and stale observations
+  memory review MC-ID M-ID false-positive|equivalent|confirmed
+                           Record a local human review without changing scores
   replay MC-<id> [--scan]  Repeat saved observations with trusted local adapters
   history                  Inspect Git clues and confirmed patterns
   history --learn REF --case ID
@@ -71,6 +77,7 @@ Usage   fault <command> [options]   (alias: missedcase)
   hook                     Accept a passive Stop event on standard input
 
 Check options
+  --adaptive               Prioritize previously observed risks within the same budget
   --incremental            Reuse eligible results from a trusted local report
   --base REF  --head REF   Resolve the merge base and candidate (default HEAD)
   --worktree               Include current uncommitted and untracked files
@@ -119,6 +126,7 @@ const options = {
   ci: flag,
   freeze: flag,
   incremental: flag,
+  adaptive: flag,
   scan: flag,
   format: value,
   case: value,
@@ -147,7 +155,9 @@ const allowed: Record<string, string> = {
   mcp: "",
   doctor: "config",
   review: "config freeze",
-  check: `config ${checkFlags}`,
+  check: `config ${checkFlags} adaptive`,
+  verify: `config ${checkFlags} adaptive`,
+  learn: "config",
   scan: `config ${checkFlags}`,
   replay: "config scan",
   history: "config learn case limit head",
@@ -334,8 +344,9 @@ async function cli(args: string[]) {
       throw new Error(`--${key} is not valid for ${cmd}. Run fault --help.`);
   if (
     (["replay", "generate", "post-review"].includes(cmd) && rest.length !== 1) ||
-    (cmd === "report" && rest.length > 1) ||
-    (!["replay", "generate", "report", "memory", "post-review"].includes(cmd) && rest.length)
+    (["report", "learn"].includes(cmd) && rest.length > 1) ||
+    (!["replay", "generate", "report", "memory", "post-review", "learn"].includes(cmd) &&
+      rest.length)
   )
     throw new Error(`Unexpected arguments for ${cmd}. Run fault --help for usage.`);
   const file = v.config ?? configFile;
@@ -466,10 +477,15 @@ async function cli(args: string[]) {
           console.log(`${item.ok ? "ok" : "!"}  ${item.name}  ${item.detail}`);
       return result.ok ? 0 : 2;
     }
+    case "learn":
+      print(learnRun(root, rest[0], v.config ? loadConfig(root, file) : undefined));
+      return 0;
+    case "verify":
     case "scan":
     case "check": {
       const opts = checkOptions(v);
       opts.incremental = v.incremental;
+      opts.adaptive = v.adaptive;
       const scan = cmd === "scan" ? scanPlan(root, file, opts, v.config !== undefined) : undefined;
       const config = scan?.config ?? loadConfig(root, file);
       if (scan) {
@@ -544,11 +560,24 @@ async function cli(args: string[]) {
         print({ removed: forget(root, rest[1] ?? "") });
         return 0;
       }
-      if (rest[0] === "export" && rest.length === 1) {
-        print({ schemaVersion: 1, records: cards(root) });
+      if (rest[0] === "review" && rest.length === 4) {
+        print(annotate(root, rest[1] ?? "", rest[2] ?? "", rest[3] ?? ""));
         return 0;
       }
-      throw new Error("Choose missedcase memory, memory export, or memory forget REG-<id>.");
+      if (rest[0] === "insights" && rest.length === 1) {
+        print({ ...learningMemory(root), reviews: dispositions(root) });
+        return 0;
+      }
+      if (rest[0] === "export" && rest.length === 1) {
+        print({
+          schemaVersion: 1,
+          records: cards(root),
+          learning: learningMemory(root),
+          reviews: dispositions(root),
+        });
+        return 0;
+      }
+      throw new Error("Choose fault memory, insights, export, review or forget. Run fault --help.");
     }
     case "history": {
       const config =
