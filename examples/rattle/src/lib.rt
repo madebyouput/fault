@@ -1,0 +1,8 @@
+#[total]
+pub fn coupon(hour: u8) -> u8
+    requires { hour < 19 }
+    ensures { result < 2 }
+    ensures { result ≡ 1 }
+{
+    if hour < 19 { 1 } else { 0 }
+}

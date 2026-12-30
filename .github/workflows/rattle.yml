@@ -1,0 +1,33 @@
+name: Rattle Linux
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  coupon:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Compare the contract change with Fault
+        run: |
+          sed -i '/ensures { result ≡ 1 }/d' examples/rattle/src/lib.rt
+          node dist/cli.js audit --language rattle --worktree --diff --json | jq -e '
+            .exitCode == 0 and .scanned == 1 and .skipped == [] and
+            .findings == [{"file":"examples/rattle/src/lib.rt","line":1,"signal":"rattle-fewer-ensures"}]'
+          git restore -- examples/rattle/src/lib.rt
+      - name: Run the Linux compiler with proofs enabled
+        run: |
+          grep -qw avx2 /proc/cpuinfo
+          image=ghcr.io/rattle-tools/rattle@sha256:9786faaf086caa04caf3fe64127c41d73af601261d56923664b99c30f3c82944
+          docker pull --quiet "$image"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --mount "type=bind,src=$PWD/examples/rattle,dst=/experiment,readonly" \
+            "$image" bash /experiment/check.sh
