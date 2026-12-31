@@ -68,7 +68,10 @@ export function workerReadRoots() {
     const { dependencies = {} } = JSON.parse(readFileSync(manifest, "utf8"));
     for (const dependency of Object.keys(dependencies)) {
       const link = join(modules, dependency);
-      if (existsSync(link)) roots.add(realpathSync.native(link));
+      if (!existsSync(link)) continue;
+      // Node's loader keeps Windows short names such as RUNNER~1, and the native call expands them.
+      roots.add(realpathSync(link));
+      roots.add(realpathSync.native(link));
     }
   }
   return [...roots];
@@ -79,7 +82,10 @@ function workerArgs(cwd: string, root: string, deps: string, coverage: boolean) 
   const allowed = new Set([
     cwd,
     ...workerReadRoots(),
-    ...(deps === "local" ? [join(root, "node_modules")] : []),
+    // The copy links to the expanded path. The root can still hold a Windows short name.
+    ...(deps === "local"
+      ? [join(root, "node_modules"), join(realpathSync.native(root), "node_modules")]
+      : []),
   ]);
   return [
     "--permission",

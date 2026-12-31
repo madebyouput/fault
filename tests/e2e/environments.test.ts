@@ -296,6 +296,20 @@ it("reports tracked tests and sources that cannot be copied", () => {
   expect(second.stdout).toMatch(/Partial .*src\/credentials\/store\.test\.mjs/);
 });
 
+// GitHub's Windows runners use C:\\Users\\RUNNER~1 for temporary files, which covers short names here.
+it("lets a checked export import an installed package", () => {
+  const r = repo();
+  const module = "limit.mjs";
+  r.put("node_modules/limits/package.json", '{"name":"limits","type":"module","exports":"./i.js"}');
+  r.put("node_modules/limits/i.js", "export const last = 18;");
+  r.commit({
+    [module]: 'import { last } from "limits"; export const ok = (h) => h <= last;',
+    "missedcase.json": plan(module, { dependencies: "local" }),
+  });
+  const result = cli(r.root, ["check", "--max-mutants", "0", "--json"]);
+  expect(JSON.parse(result.stdout).cases[0].verdict, result.stdout).toBe("candidate-only");
+});
+
 it("names the missing Git setup instead of a failed subcommand", () => {
   const r = repo();
   const error = (cwd: string, ...args: string[]) =>

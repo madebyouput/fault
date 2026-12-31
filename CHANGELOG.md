@@ -28,6 +28,7 @@ First public release. A fork of [MissedCase 1.3.1](https://github.com/DevModee/m
 
 - Paths such as `src/users/` or `app/home/` no longer trigger the private data filter.
 - On Windows, a `git.exe` inside the checked repository can no longer run in place of Git.
+- On Windows, checks work in folders with a short name such as `RUNNER~1`.
 - Vitest and Jest projects installed with pnpm or npm's linked strategy work, and so do property checks there.
 - A check loads workspace packages and `file:` folders from the commit with npm, pnpm and Yarn, also when an installed package imports them. Before, it could use the working files or an old copy and pass a broken commit.
 - A check names the tests it does not run instead of passing in silence. With the default `suite.files` it ends as incomplete. A pattern that starts with `!` leaves files out. See [FD-007](https://github.com/madebyouput/fault/blob/main/docs/decisions/FD-007-unselected-tests.md).
