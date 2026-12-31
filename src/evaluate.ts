@@ -1,6 +1,7 @@
 import { lstatSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import ts from "typescript";
 import { z } from "zod";
 import { Budget, limitsFor } from "./budget.js";
 import { configSchema } from "./config.js";
@@ -8,7 +9,7 @@ import { agrees, type Json, probeSchema } from "./contracts.js";
 import { committed, requireRoot, revision } from "./git.js";
 import { matrixExamples } from "./matrix.js";
 import { version } from "./report.js";
-import { assertPublicData, createFile, digest, readJson } from "./safety.js";
+import { assertPublicData, createFile, digest, readJson, readText } from "./safety.js";
 import { type Call, Session, workerReadRoots } from "./session.js";
 
 const maxProbes = 100;
@@ -46,12 +47,31 @@ function privatePath(root: string, file: string) {
   return path;
 }
 
+/** JSON.parse keeps the last repeated key and rounds large integers. Refuse both in answer keys. */
+function exactJson(text: string): boolean {
+  let exact = true;
+  const visit = (node: ts.Node) => {
+    if (ts.isObjectLiteralExpression(node)) {
+      const keys = node.properties.map((p) => (p.name && "text" in p.name ? p.name.text : ""));
+      if (new Set(keys).size !== keys.length) exact = false;
+    }
+    if (ts.isNumericLiteral(node)) {
+      const source = node.getText();
+      if (/^\d+$/.test(source) && BigInt(source) !== BigInt(Number(source))) exact = false;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile("data.ts", `(${text})`, ts.ScriptTarget.Latest, true));
+  return exact;
+}
+
 function readInput(root: string, file: string, hidden: boolean, limit?: number) {
   const path = resolve(root, file);
   const stat = lstatSync(path);
   if (!stat.isFile()) throw new Error();
   if (hidden && (stat.nlink !== 1 || !privatePath(root, file))) throw new Error();
   const value = readJson(dirname(path), basename(path), limit);
+  if (!exactJson(readText(dirname(path), basename(path), limit))) throw new Error();
   assertPublicData(value);
   // Reject inputs that would change in the JSON worker protocol, such as -0.
   if (!isDeepStrictEqual(value, JSON.parse(JSON.stringify(value)))) throw new Error();
