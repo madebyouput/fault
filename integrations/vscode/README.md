@@ -8,7 +8,7 @@ The extension uses the Problems panel, quick picks, notifications and one output
 
 - A trusted local Git repository, opened at its root.
 - Node.js 24.12 or newer.
-- A reviewed build of `@madebyouput/fault` installed as a dev dependency of that folder. The extension never downloads or installs a CLI. If the scoped package is absent, it accepts a local `missedcase` package.
+- `@madebyouput/fault` installed as a dev dependency of that folder. The extension never downloads or installs a CLI. If the scoped package is absent, it accepts a local `missedcase` package.
 
 ## Commands
 

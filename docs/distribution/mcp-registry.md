@@ -103,15 +103,7 @@ mcp-publisher validate server.json     # no publish
 
 ## Protocol version
 
-The current revision is **2026-07-28**. It removes the `initialize` handshake in favor of per-request metadata and `server/discover`. `src/mcp.ts` implements the handshake and answers `2025-06-18`.
-
-| Client | Result with Fault today |
-| --- | --- |
-| Handshake-era | Works |
-| Supports both eras | Works: the `server/discover` probe gets an error (`-32002`, observed) and it falls back to `initialize` |
-| 2026-07-28 only | Fails |
-
-Not a registry requirement. Worth scheduling as product work.
+The server speaks **2026-07-28**, which has no handshake, and negotiates `2025-11-25`, `2025-06-18`, `2025-03-26` or `2024-11-05` with older clients. See [the protocol notes](../integrations.md#protocol-versions).
 
 ## Limitations to state in the listing or README
 

@@ -35,7 +35,7 @@ async function resolveCli(root) {
   }
   throw fail(
     "NOT_INSTALLED",
-    "No local CLI in this folder. Install a reviewed build of @madebyouput/fault as a dev dependency.",
+    "No local CLI in this folder. Run npm install -D @madebyouput/fault here first.",
   );
 }
 

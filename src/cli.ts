@@ -71,7 +71,7 @@ Usage   fault <command> [options]   (alias: missedcase)
   refactors [--base REF]   Review assertion failures after isolated rewrites
   scan                     Discover tests and check changed code without init
   generate MC-<id>         Print a verified node:test regression (--case ID)
-  mcp                      Serve read-only report summaries over stdio
+  mcp                      Serve saved evidence to MCP clients. Read-only
   doctor                   Check Git, the runtime, configuration and runner
   review [--freeze]        Show a requirements brief or pin the reviewed cases
   verify [--diff]          Run the configured suite, cases and mutations (alias: check)

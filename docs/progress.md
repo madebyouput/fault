@@ -47,6 +47,7 @@ Work on branch `release/0.1.0`, not published. Windows 11, Node 26.7.0, npm 11.1
 - **Installs.** pnpm and npm's linked strategy failed before and now have coverage in the package test.
 - **Distribution.** One [page per channel](distribution/README.md), with sources and the steps that need a person. [Release process](releases/PROCESS.md).
 - **Research.** [Index](research/INDEX.md) of papers, alternatives, experiments and rejected ideas.
+- **MCP and agents.** The server speaks 2026-07-28 and negotiates older versions. Codex, Claude Code, Gemini CLI and OpenCode connected on Windows without model calls. Cursor was not installed. No tool runs checks.
 - **VS Code.** The extension runs checks after confirmation. Tested in VS Code 1.151.1 on Windows. Dialogs were not reviewed by a person.
 
 The new code has not run on Linux or macOS. That needs the branch on GitHub, which waits for approval.

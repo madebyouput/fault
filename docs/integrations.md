@@ -1,8 +1,8 @@
 # Connect ouput fault_ to developer tools
 
-Use a trusted local Git root with Node.js 24.12+ and a [reviewed build](../README.md). In commands below, use `node node_modules/@madebyouput/fault/dist/cli.js` for `fault` after installing the local archive, or `node dist/cli.js` in the built fork. The legacy `missedcase` command, `missedcase.json`, `.missedcase/` directory and MC run IDs still work.
+Use a trusted local Git root with Node.js 24.12+ and the [installed package](../README.md#install). In commands below, `fault` means `node node_modules/@madebyouput/fault/dist/cli.js`, or `node dist/cli.js` in the built fork. The legacy `missedcase` command, `missedcase.json`, `.missedcase/` directory and MC run IDs still work.
 
-Never run `npx fault`. That npm name belongs to an unrelated package.
+Agents should call that file instead of `npx fault`. Without a local install, npm resolves the bare name to an unrelated package.
 
 One-screen guides: [Codex](integrations/codex.md) · [Claude Code](integrations/claude-code.md) · [Gemini CLI](integrations/gemini-cli.md) · [OpenCode](integrations/opencode.md) · [Cursor](integrations/cursor.md)
 

@@ -1,13 +1,13 @@
 # OpenCode
 
-Install Fault in a trusted project. The package is not on npm yet, so build an archive from a [reviewed checkout](../../README.md#check-a-project):
+Install Fault in a trusted project:
 
 ```sh
-npm install --save-dev --ignore-scripts /path/to/madebyouput-fault-0.1.0.tgz
+npm install -D --ignore-scripts @madebyouput/fault
 node node_modules/@madebyouput/fault/dist/cli.js doctor
 ```
 
-Never run `npx fault`. That npm name belongs to an unrelated package.
+Call that file instead of `npx fault`. Without a local install, npm resolves the bare name to an unrelated package.
 
 ## Skill
 

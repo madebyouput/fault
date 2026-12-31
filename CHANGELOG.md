@@ -13,7 +13,8 @@ First public release. A fork of [MissedCase 1.3.1](https://github.com/DevModee/m
 - `fault demo` runs the whole idea offline in a temporary repository.
 - `fault audit` reports signs of weakened tests with a `fix` instruction per finding: removed, skipped or conditional tests, looser matchers, answers memorized from the tests, edited test commands, lower coverage thresholds and dropped cases. `--language blood` and `--language rattle` are experimental.
 - `fault explain`, `fault compare`, `fault learn`, `--adaptive` ordering and human review labels. Learning changes the order of checks and never a verdict.
-- An agent skill, plugin manifests, bounded read-only MCP responses, a GitHub Action and a VS Code extension.
+- An MCP server for protocol 2026-07-28 and earlier, with four read-only tools. None of them runs a check.
+- An agent skill with [guides](docs/integrations.md) for Codex, Claude Code, Gemini CLI, OpenCode and Cursor, plugin manifests, a GitHub Action and a VS Code extension.
 - A reproducible [benchmark](docs/BENCHMARKS.md) that includes the cases Fault misses.
 
 ### Changed from MissedCase
