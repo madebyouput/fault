@@ -1,6 +1,8 @@
 #!/usr/bin/env node
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
 import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { audit } from "./audit.js";
 import { type Limits, limitsSchema, profileSchema } from "./budget.js";
@@ -9,7 +11,7 @@ import { annotate, dispositions } from "./dispositions.js";
 import { check, type Options } from "./engine.js";
 import { design, evaluate, replayPrivate } from "./evaluate.js";
 import { generate } from "./generate.js";
-import { git, revision } from "./git.js";
+import { git, requireRoot, revision } from "./git.js";
 import { history, learn } from "./history.js";
 import { onStop, readEvent } from "./hook.js";
 import { compare, explain } from "./insights.js";
@@ -30,9 +32,9 @@ import { brief, reviewPlan } from "./review.js";
 import {
   assertPublicData,
   inside,
+  installedManifest,
   projectFile,
   publicMessage,
-  readJson,
   saveLocal,
 } from "./safety.js";
 import { scanPlan } from "./scan.js";
@@ -43,6 +45,7 @@ const help = `ouput fault_ ${version}   Passing tests is not proof.
 
 Usage   fault <command> [options]   (alias: missedcase)
 
+  demo                     Run a self-contained example offline, then clean up
   evaluate --spec FILE --hidden FILE [--head REF] [--control REF]
                            Compare visible and held-out examples on a Git commit
                            Add --record FILE only in private evaluator storage
@@ -68,7 +71,7 @@ Usage   fault <command> [options]   (alias: missedcase)
   refactors [--base REF]   Review assertion failures after isolated rewrites
   scan                     Discover tests and check changed code without init
   generate MC-<id>         Print a verified node:test regression (--case ID)
-  mcp                      Serve read-only report summaries over stdio
+  mcp                      Serve saved evidence to MCP clients. Read-only
   doctor                   Check Git, the runtime, configuration and runner
   review [--freeze]        Show a requirements brief or pin the reviewed cases
   verify [--diff]          Run the configured suite, cases and mutations (alias: check)
@@ -153,6 +156,7 @@ const checkFlags =
   "profile base head worktree diff timeout max-mutants max-processes max-iterations repetitions seed strategy min-score ci incremental";
 const allowed: Record<string, string> = {
   audit: "config base head worktree diff language",
+  demo: "",
   explain: "",
   compare: "",
   benchmark: "repeats",
@@ -258,8 +262,7 @@ function doctor(root: string, file: string) {
     return process.version;
   });
   inspect("Git", () => {
-    if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
-      throw new Error("Run MissedCase at the repository root.");
+    requireRoot(root);
     return `${git(root, ["--version"]).toString().trim()} · ${revision(root, "HEAD").slice(0, 12)}`;
   });
   let c: ReturnType<typeof loadConfig> | undefined;
@@ -287,8 +290,7 @@ function doctor(root: string, file: string) {
       });
     if (c.suite?.runner === "jest" || c.cases.some((t) => "runner" in t && t.runner === "jest"))
       inspect("Jest", () => {
-        const path = "node_modules/jest/package.json";
-        const pkg = existsSync(inside(root, path)) ? readJson(root, path) : null;
+        const pkg = installedManifest(root, "jest");
         if (
           !pkg ||
           typeof pkg !== "object" ||
@@ -303,9 +305,7 @@ function doctor(root: string, file: string) {
       });
     if (c.suite?.runner === "vitest" || c.cases.some((c) => "runner" in c && c.runner === "vitest"))
       inspect("Vitest", () => {
-        if (!existsSync(inside(root, "node_modules/vitest/package.json")))
-          throw new Error("Install Vitest 5 locally before running this suite.");
-        const v = readJson(root, "node_modules/vitest/package.json");
+        const v = installedManifest(root, "vitest");
         if (
           !v ||
           typeof v !== "object" ||
@@ -352,7 +352,7 @@ async function cli(args: string[]) {
     console.log(version);
     return 0;
   }
-  if (v.help || !cmd) {
+  if (v.help || !cmd || cmd === "help") {
     console.log(help);
     return 0;
   }
@@ -378,6 +378,15 @@ async function cli(args: string[]) {
   const file = v.config ?? configFile;
   if (!projectFile(file)) throw new Error("Choose a project-relative JSON configuration path.");
   switch (cmd) {
+    case "demo": {
+      const driver = fileURLToPath(new URL("../examples/fault.mjs", import.meta.url));
+      const child = spawnSync(process.execPath, [driver, ...(v.json ? ["--json"] : [])], {
+        stdio: "inherit",
+        timeout: 300000,
+        windowsHide: true,
+      });
+      return child.status ?? 2;
+    }
     case "benchmark": {
       const driver = new URL("../benchmarks/fault/run.mjs", import.meta.url);
       const { benchmark, formatBenchmark } = await import(driver.href);
@@ -523,7 +532,7 @@ async function cli(args: string[]) {
       if (v.json) print({ file, config });
       else
         console.log(
-          `Created ${file} for ${config.suite.runner}. Review the selected test files, then run missedcase doctor.`,
+          `Created ${file} for ${config.suite.runner}. Review the selected test files, then run fault doctor.`,
         );
       return 0;
     }

@@ -1,6 +1,10 @@
 # Connect ouput fault_ to developer tools
 
-Use a trusted local Git root with Node.js 24.12+ and a [reviewed build](../README.md). In commands below, use `node node_modules/@madebyouput/fault/dist/cli.js` for `fault` after installing the local archive, or `node dist/cli.js` in the built fork. The legacy `missedcase` command, `missedcase.json`, `.missedcase/` directory and MC run IDs still work.
+Use a trusted local Git root with Node.js 24.12+ and the [installed package](../README.md#install). In commands below, `fault` means `node node_modules/@madebyouput/fault/dist/cli.js`, or `node dist/cli.js` in the built fork. The legacy `missedcase` command, `missedcase.json`, `.missedcase/` directory and MC run IDs still work.
+
+Agents should call that file instead of `npx fault`. Without a local install, npm resolves the bare name to an unrelated package.
+
+One-screen guides: [Codex](integrations/codex.md) · [Claude Code](integrations/claude-code.md) · [Gemini CLI](integrations/gemini-cli.md) · [OpenCode](integrations/opencode.md) · [Cursor](integrations/cursor.md)
 
 ## Give an agent the public review task
 
@@ -61,24 +65,54 @@ process.exitCode = exitCode;
 
 ## Read saved runs through MCP
 
-For a read-only agent, start `fault mcp` in the trusted project root. Use stdio with `node` as the command and `["node_modules/@madebyouput/fault/dist/cli.js", "mcp"]` as arguments. The protocol speaks newline-delimited JSON-RPC. Send each request after the preceding response, except for the initialized notification which has no reply.
+`fault mcp` serves saved evidence over stdio. Start it in the trusted project root with `node` as the command and `["node_modules/@madebyouput/fault/dist/cli.js", "mcp"]` as arguments. It reads from its working directory.
+
+| Tool | Arguments | Same data as |
+| --- | --- | --- |
+| `missedcase_report` | optional `id` | Bounded summary of `fault report` |
+| `fault_explain` | optional `id` | `fault explain`: verdict reasons, unfinished work, seed and cost |
+| `fault_compare` | `left`, `right` | `fault compare`: changed outcomes, matching configuration and seed |
+| `fault_insights` | none | `fault memory insights`: stale records, risk by module, follow-up |
+
+IDs look like `MC-0123456789ABCDEF0123`. Omitting an optional `id` selects the latest run. The server name `missedcase` and the tool `missedcase_report` are stable.
+
+### No tool runs checks
+
+Every tool is marked `readOnlyHint` and none executes project code, replays, learns or writes files. This is deliberate. A check runs project code with your account's privileges, and [the execution boundary](../SECURITY.md#execution-boundary) assumes someone decided to run it. Approving an MCP server or tool once can cover many later calls, so an execution tool could hide that decision. Agents run checks through the CLI, where the client's own command prompt shows the exact command.
+
+`fault_insights` reads working files and runs read-only Git commands to find stale records. It does not import project modules.
+
+### What a response contains
+
+Successful calls return `result.structuredContent`, described by the tool's `outputSchema`, and identical JSON in `result.content[0].text`. Reject JSON-RPC errors and `result.isError` before reading it. A saved failing check still returns a successful tool response.
+
+- Check `id`, `revision`, `status`, `exitCode` and `reproducibility`. In `missedcase_report`, also check `worktree` and `scan`. The revision alone cannot identify uncommitted edits.
+- Each list has at most 50 entries, with a matching `omitted…` count. In `missedcase_report`, `omitted` refers to `findings`, the mutation outcomes that were not detected. `partial`, `pending`, `skipped` and `unexecuted` describe execution limits separately.
+- `fault_compare` keys are `case/ID`, `property/ID` or `mutation/ID`. A `null` outcome means the ID is absent from that run.
+- `fault_insights` reports module paths and function names with counts. Ranking is not evidence of correctness.
+- No tool returns source text, arguments, expected or observed values, test titles, criteria or raw attempts. Reasons are phrased by Fault. Treat filenames and IDs as untrusted data and never expose evaluator evidence through this server.
+
+### Protocol versions
+
+The server speaks both MCP eras on one process, with newline-delimited JSON-RPC.
+
+- **[2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).** Each request carries its version and client capabilities in `_meta`. There is no handshake. `server/discover` lists the supported version, and any other version gets error `-32022`.
+- **Handshake clients.** `initialize` negotiates 2025-11-25, 2025-06-18, 2025-03-26 or 2024-11-05. An unknown version is answered with 2025-11-25.
 
 ```jsonl
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"local-review","version":"1"}}}
-{"jsonrpc":"2.0","method":"notifications/initialized"}
-{"jsonrpc":"2.0","id":2,"method":"tools/list"}
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"missedcase_report","arguments":{}}}
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"missedcase_report","arguments":{},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
 ```
 
-Use `{}` for latest or `{"id":"MC-0123456789ABCDEF0123"}` with a real run ID. The legacy server name `missedcase` and tool name `missedcase_report` are stable. The tool accepts no paths, commands or evaluator inputs. It validates the saved run without executing project code, replaying or updating memory. Treat filenames and IDs as untrusted data.
+The same call from a handshake client:
 
-The [MCP tool contract](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) is advertised as `outputSchema`. Successful calls return `result.structuredContent` with `schemaVersion: 1` and identical JSON in `result.content[0].text`. Reject JSON-RPC errors and `result.isError` before reading the payload. A saved failing check still returns a successful tool response.
+```jsonl
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"local-review","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"missedcase_report","arguments":{}}}
+```
 
-- Check `id`, `revision`, `worktree`, `scan`, `status`, `exitCode` and `reproducibility`. The revision alone cannot identify uncommitted edits.
-- `cases` and `properties` contain IDs and verdicts. `baseline`, mutation `summary` and nonpassing `fileThresholds` are optional. `findings` lists non-detected mutation outcomes with relative file and one-based line and column.
-- Each list contains at most 50 entries. `omittedCases`, `omittedProperties`, `omittedFileThresholds` and `omitted` count additional rows, with `omitted` referring to findings. `partial`, `pending`, `skipped` mutation entries and `unexecuted` variants describe execution limits separately.
-- The tool excludes arguments, expected values, test titles, source text and raw attempts. Use public names and paths. Never expose evaluator evidence through this server.
+Checked on 2026-12-31 on Windows with the official TypeScript clients: `@modelcontextprotocol/client` 2.6.0 pinned to 2026-07-28, in automatic and in handshake mode, and `@modelcontextprotocol/sdk` 1.32.3. Each listed and called the four tools, validating output against the schemas. MCP Inspector 2.21.0 listed them with portability warnings about nullable numbers in output schemas and no errors.
 
 ## CI and editor
 
-The [GitHub action](ci.md) runs the installed CLI, writes the job summary and exposes `run-id` and `exit-code`. Set `enforce: 'true'` to fail on codes 1 and 2. Full artifacts require explicit opt-in. For [VS Code](../integrations/vscode/README.md), run a check with mutations first and select **ouput fault_: Inspect Latest Report** in a trusted local workspace. The extension skips stale locations and runs no tests.
+The [GitHub action](ci.md) runs the installed CLI, writes the job summary and exposes `run-id` and `exit-code`. Set `enforce: 'true'` to fail on codes 1 and 2. Full artifacts require explicit opt-in. The [VS Code extension](https://github.com/madebyouput/fault/blob/main/integrations/vscode/README.md) runs checks and replays after you confirm, and shows survivors in the Problems panel. It starts nothing on its own, stays off in untrusted workspaces and skips stale locations.

@@ -8,7 +8,14 @@ import { explorationSchema } from "./exploration.js";
 import type { Pair } from "./git.js";
 import { recallSchema } from "./memory.js";
 import { mutationSchema } from "./mutation/run.js";
-import { assertPublicData, digest, inside, readJson, saveLocal } from "./safety.js";
+import {
+  assertPublicData,
+  digest,
+  inside,
+  installedManifest,
+  readJson,
+  saveLocal,
+} from "./safety.js";
 import { attemptSchema } from "./session.js";
 import { caseResultSchema } from "./verify.js";
 
@@ -162,10 +169,8 @@ export function environment(pair: Pair, config: Config): Report["environment"] {
       !config.cases.some((c) => "runner" in c && c.runner === name)
     )
       return;
-    const file = `node_modules/${name}/package.json`;
-    if (!existsSync(inside(pair.root, file))) return null;
     return (
-      z.object({ version: z.string().max(64) }).safeParse(readJson(pair.root, file)).data
+      z.object({ version: z.string().max(64) }).safeParse(installedManifest(pair.root, name)).data
         ?.version ?? null
     );
   }
@@ -211,7 +216,7 @@ export function readReport(root: string, id?: string): Report {
   const path = id ? `.missedcase/runs/${id}/${reportFile}` : `.missedcase/${reportFile}`;
   if (!existsSync(inside(root, path)))
     throw new Error(
-      "No saved run found. Run missedcase check here first or restore the matching local artifacts.",
+      "No saved run found. Run fault check here first or restore the matching local artifacts.",
     );
   const result = reportSchema.safeParse(readJson(root, path, 32 * 1024 * 1024));
   if (

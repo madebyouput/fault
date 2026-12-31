@@ -4,7 +4,7 @@ The [audit](upstream-audit.md) maps the upstream execution path. The [independen
 
 ## How a check works
 
-MissedCase connects an explicit requirement to repeatable observations. The local CLI coordinates Git, Node processes and JSON reports. An agent can propose a test through the [skill](agent-skills.md), but a check needs no model or API key.
+Fault connects an explicit requirement to repeatable observations. The local CLI coordinates Git, Node processes and JSON reports. An agent can propose a test through the [skill](agent-skills.md), but a check needs no model or API key.
 
 ## Evidence flow
 

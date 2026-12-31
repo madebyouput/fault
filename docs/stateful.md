@@ -29,13 +29,13 @@ export async function submit(id) {
 }
 ```
 
-Run `missedcase stateful --config state.json`. The first failing path reads the count, submits A and retries A. MissedCase removes the read and verifies that two submissions alone reproduce the failure. The last step in `finding.sequence` expects 1. The observed `finding.actual` is 2.
+Run `fault stateful --config state.json`. The first failing path reads the count, submits A and retries A. Fault removes the read and verifies that two submissions alone reproduce the failure. The last step in `finding.sequence` expects 1. The observed `finding.actual` is 2.
 
 Replace the body of `submit` with `return queue.includes(id) ? count() : queue.push(id);` and repeat the command. All four modeled paths now pass. This example only exercises retries for A. To test distinct IDs, add transitions with other arguments and specify the expected count for each state.
 
 ## What the command checks
 
-MissedCase expands paths from the initial state in declaration order, depth first. A path ends at the configured depth or a state with no outgoing transition. Every call in a path shares one module instance. A second fresh process repeats the complete path. The worker awaits each export, copies its JSON result immediately and passes only the supplied arguments to the next call. The model defines the expected state independently of the implementation. Hidden state matters only when an export makes it observable.
+Fault expands paths from the initial state in declaration order, depth first. A path ends at the configured depth or a state with no outgoing transition. Every call in a path shares one module instance. A second fresh process repeats the complete path. The worker awaits each export, copies its JSON result immediately and passes only the supplied arguments to the next call. The model defines the expected state independently of the implementation. Hidden state matters only when an export makes it observable.
 
 Exit 0 means every path passed twice. Exit 1 means the same discrepancy repeated. The search stops at the first confirmed failure and discards steps after it. It tries deleting contiguous loops, longest first, retaining a reduction only if the same transition fails with the same actual result twice. A shorter unrelated failure cannot replace that evidence. `originalLength` counts calls through the first mismatch. A `shrinkError` preserves the last confirmed sequence. The reducer does not guarantee a globally shortest sequence.
 

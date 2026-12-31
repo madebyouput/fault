@@ -34,7 +34,7 @@ function inspect(root: string, args: object) {
     .split("\n")
     .map((line) => JSON.parse(line));
   expect(hello.result.serverInfo.name).toBe("missedcase");
-  expect(list.result.tools).toHaveLength(1);
+  expect(list.result.tools).toHaveLength(4);
   const [tool] = list.result.tools;
   expect(tool.name).toBe("missedcase_report");
   expect(tool.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });

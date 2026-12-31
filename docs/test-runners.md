@@ -51,7 +51,7 @@ Install Jest 30 locally and use `"runner": "jest"` in the suite and each named J
 }
 ```
 
-MissedCase runs explicit test paths in band with the configured seed, CI mode and snapshot updates disabled. The project's Jest configuration must already handle its file types and transforms. The adapter uses the default Jest Circus runner. It recognizes a single matcher failure with a test-body stack frame in the selected file. Retries, expected failures, snapshot failures, hook errors and incomplete stacks can leave results inconclusive. Keep assertions directly in the test. Jest transforms may change offsets, so ghost-test coverage attribution is disabled for Jest.
+Fault runs explicit test paths in band with the configured seed, CI mode and snapshot updates disabled. The project's Jest configuration must already handle its file types and transforms. The adapter uses the default Jest Circus runner. It recognizes a single matcher failure with a test-body stack frame in the selected file. Retries, expected failures, snapshot failures, hook errors and incomplete stacks can leave results inconclusive. Keep assertions directly in the test. Jest transforms may change offsets, so ghost-test coverage attribution is disabled for Jest.
 
 ## Limits
 

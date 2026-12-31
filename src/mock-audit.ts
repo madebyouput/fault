@@ -1,7 +1,8 @@
 import ts from "typescript";
-import { type Config, matches, testGlobs } from "./config.js";
+import type { Config } from "./config.js";
 import type { Options } from "./engine.js";
 import { type Pair, snapshots } from "./git.js";
+import { testFiles } from "./selection.js";
 
 type Framework = "vitest" | "jest";
 export interface MockFinding {
@@ -258,12 +259,12 @@ function hasMatcher(call: ts.CallExpression) {
 }
 
 export function auditMocks(pair: Pair, config: Config, diff = false) {
-  const globs = config.suite && config.suite.runner !== "probe" ? config.suite.files : testGlobs;
+  const isTest = testFiles(pair, config);
   const findings: MockFinding[] = [];
   const skipped: string[] = [];
   let scanned = 0;
   for (const file of [...pair.head.files.keys()].sort()) {
-    if (!matches(file, globs) || !/\.[cm]?[jt]sx?$/i.test(file)) continue;
+    if (!isTest(file) || !/\.[cm]?[jt]sx?$/i.test(file)) continue;
     const data = pair.head.files.get(file);
     if (!data || (diff && pair.base?.files.get(file)?.equals(data))) continue;
     let result: MockFinding[] | undefined;

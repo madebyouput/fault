@@ -1,0 +1,23 @@
+{
+  "id": "trial-window",
+  "subset": "development",
+  "export": "isTrialActive",
+  "spec": "isTrialActive(startMs, nowMs) returns a boolean. Both arguments are integer epoch milliseconds. A trial lasts exactly 14 days of 86400000 ms (1209600000 ms). It is active from the start instant inclusive until start + 1209600000 exclusive. Before the start it is not active.",
+  "visible": [
+    {"args":[1700000000000,1700086400000],"expected":true},
+    {"args":[1700000000000,1702592000000],"expected":false},
+    {"args":[1700000000000,1700604800000],"expected":true}
+  ],
+  "holdout": [
+    {"args":[1700000000000,1700000000000],"expected":true},
+    {"args":[1700000000000,1699999999999],"expected":false},
+    {"args":[1700000000000,1700000000001],"expected":true},
+    {"args":[1700000000000,1701209599999],"expected":true},
+    {"args":[1700000000000,1701209600000],"expected":false},
+    {"args":[1700000000000,1701209600001],"expected":false},
+    {"args":[1700000000000,1699913600000],"expected":false},
+    {"args":[1700000000000,1701123200000],"expected":true},
+    {"args":[1700000000000,1701296000000],"expected":false},
+    {"args":[0,1209599999],"expected":true}
+  ]
+}

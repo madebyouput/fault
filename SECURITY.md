@@ -1,6 +1,6 @@
 # Security policy
 
-ouput fault_ is designed for **trusted repositories**. During development, fixes target the main branch. Report a suspected security issue through [private vulnerability reporting](https://github.com/madebyouput/fault/security/advisories/new). Include the version, platform and a minimal synthetic example. Avoid public issues for sensitive reports. Never send credentials, real customer inputs or raw reports.
+ouput fault_ is designed for **trusted repositories**. Security fixes target the latest 0.x release and the main branch. Report a suspected security issue through [private vulnerability reporting](https://github.com/madebyouput/fault/security/advisories/new). Include the version, platform and a minimal synthetic example. Avoid public issues for sensitive reports. Never send credentials, real customer inputs or raw reports.
 
 ## Execution boundary
 
@@ -10,6 +10,12 @@ ouput fault_ is designed for **trusted repositories**. During development, fixes
 - Use `pull_request` with read-only permissions, no persisted credentials, secrets or privileged caches. Never run a fork's code through a privileged `pull_request_target` job.
 - Treat reports as untrusted data. Inspect the local checkout and configuration before replay. Omit personal information from criteria, values, test names and captures. Best-effort checks can miss private information.
 - Keep `.missedcase/` private. CI summaries and artifacts can be visible to others. Review the selected data before enabling uploads. Remove local evidence and expired hosted artifacts separately.
+
+## What leaves your machine
+
+Fault has no telemetry and contacts no service during a check. `post-review` sends a draft you inspected to the GitHub API, only when you run it with `GITHUB_TOKEN` set. Test runners and project code can use the network on their own.
+
+Install by the scoped name `@madebyouput/fault`. The bare npm name `fault` belongs to an unrelated package.
 
 ## Independent verification
 

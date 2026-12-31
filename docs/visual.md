@@ -1,6 +1,6 @@
 # Check a local UI with Playwright
 
-The [booking fixture](../examples/visual.html) accepts one reservation for a double click. MissedCase checks the visible counter, stresses the layout at two widths and saves cropped images for inspection. The visual command is opt-in. An ordinary `check` never opens a browser.
+The [booking fixture](https://github.com/madebyouput/fault/blob/main/examples/visual.html) accepts one reservation for a double click. Fault checks the visible counter, stresses the layout at two widths and saves cropped images for inspection. The visual command is opt-in. An ordinary `check` never opens a browser.
 
 ## Try the example
 
@@ -28,13 +28,13 @@ Save this as `visual.json` in the project root, or add its `visual` block to an 
 }
 ```
 
-Run `missedcase visual --config visual.json` with the installed CLI. From a built source checkout use `node dist/cli.js visual --config visual.json`. Inspect `.missedcase/visual/<run>/visual-report.json` and the PNGs beside it.
+Run `fault visual --config visual.json` with the installed CLI. From a built source checkout use `node dist/cli.js visual --config visual.json`. Inspect `.missedcase/visual/<run>/visual-report.json` and the PNGs beside it.
 
 For a negative control, **in a scratch copy** of the HTML, replace `String(guests.size)` with `String(Number(count.textContent) + 1)` and point the configuration at that copy. The same double click now registers two operations. In the report the check for this step should have `observed: 2`, `minimum: 1`, `maximum: 1` and `passed: false`. Restore the original source reference and run again.
 
 ## The fixture contract
 
-Give MissedCase **one self-contained UTF-8 HTML document with synthetic data**. A file must be inside the project. An alternative source such as `{"port":4173,"path":"/fixture"}` makes one unauthenticated HTTP GET to that path on IPv4 loopback. Use a dedicated read-only endpoint. It must return HTTP 200 with `text/html`, within five seconds and 1 MiB. Redirects, query strings, host overrides and requests through a browser session are unsupported.
+Give Fault **one self-contained UTF-8 HTML document with synthetic data**. A file must be inside the project. An alternative source such as `{"port":4173,"path":"/fixture"}` makes one unauthenticated HTTP GET to that path on IPv4 loopback. Use a dedicated read-only endpoint. It must return HTTP 200 with `text/html`, within five seconds and 1 MiB. Redirects, query strings, host overrides and requests through a browser session are unsupported.
 
 Values such as `booking` are `data-testid` values. Mark exactly one safe crop with both `data-testid="booking"` and `data-missedcase-safe`. Put every other target inside it. Use a leaf node for `text`. The two `separate` components must stay visible, even when that text is empty. Pick two boxes whose intersection would be a defect.
 
@@ -65,4 +65,4 @@ Missing browsers, unsupported sandbox settings, unreadable fixtures, missing tar
 - This checks one page with inline scripts and styles. The browser receives the HTML from an intercepted request. It blocks service workers, WebSockets, further resource loads and form navigation. Use a dedicated fixture for a rendered component if the live app needs a server round trip. Only the initial HTML delivery is delayed.
 - An empty text node tests layout under missing content. The counter tests local submission behavior. Neither observes a production API. The named controls and Tab order provide a partial functional accessibility check. A full accessibility audit requires more evidence.
 - Use trusted code and only synthetic data. Chromium uses temporary storage and a restricted child environment. The launcher loads the project's installed Playwright package with local process permissions. Browser isolation is insufficient for running hostile fixtures.
-- MissedCase [masks](https://playwright.dev/docs/api/class-locator#locator-screenshot) inputs, text areas, selects, editable regions and elements marked `data-private`. It rejects some sensitive-looking visible text before capturing. Styling, images, canvas content and unmarked text can still reveal data. Inspect all crops before sharing. Keep `.missedcase/` out of version control.
+- Fault [masks](https://playwright.dev/docs/api/class-locator#locator-screenshot) inputs, text areas, selects, editable regions and elements marked `data-private`. It rejects some sensitive-looking visible text before capturing. Styling, images, canvas content and unmarked text can still reveal data. Inspect all crops before sharing. Keep `.missedcase/` out of version control.

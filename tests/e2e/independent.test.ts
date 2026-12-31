@@ -37,12 +37,15 @@ function fixture() {
   return { candidate, reviewer, control, args };
 }
 
-it("rejects reordered duplicate arguments, unknown fields and negative zero without echoing input", () => {
+it("rejects duplicate arguments and keys, unknown fields and changed numbers without echoing input", () => {
   const { candidate, reviewer, args } = fixture();
   for (const entry of [
     '{"id":"count","args":[{"label":"b","items":["a"]}],"expected":1}',
     '{"id":"count","args":[{"items":[]}],"expected":0,"canaryField":true}',
     '{"id":"count","args":[{"items":[],"label":"canary"}],"expected":-0}',
+    '{"id":"count","args":[{"items":[]}],"expected":9,"expected":0}',
+    '{"id":"count","args":[{"items":[]}],"expected":9007199254740993}',
+    '{"id":"count","args":[{"items":[]}],"expected":9007199254740993.0}',
   ]) {
     reviewer.put("canary-plan.json", `{"version":1,"cases":[${entry}]}`);
     expect(cli(candidate.root, 2, ...args).exitCode).toBe(2);

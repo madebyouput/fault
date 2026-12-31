@@ -1,16 +1,44 @@
 # Changelog
 
-## ouput fault_ · Unreleased
+Fault follows [semantic versioning](https://semver.org). During 0.x a minor release can contain breaking changes, always listed here. The [compatibility policy](docs/cli.md#compatibility) names the interfaces that stay stable.
 
-- Fork MissedCase 1.3.1 with its original MIT license and legacy CLI alias. Add independent evaluation, an optional reference control and a reproducible coupon demo.
-- Generate held-out examples from decision tables without candidate source. Save reviewer-only replay receipts on request.
-- Add public run explanations, comparisons and advisory syntax checks.
-- Add opt-in static review for Blood tests and Rattle contracts and Bazel rules.
-- Flag Blood tests that reuse a seed for non-coprime ranges and suggest a way to exercise every pair.
-- Flag discarded Blood `verify` proofs, runtime skips and removed checks. Give every audit finding a `fix` instruction for the agent in charge.
-- Add dependency-aware learning, human dispositions and opt-in reuse of archived public probe evidence.
-- Include the Fault agent skill, bounded MCP responses and the scoped CLI in VS Code and GitHub Actions. Full CI artifact uploads now require explicit opt-in.
-- Add the Ouput asset family, branded HTML reports and a reproducible benchmark with upstream comparison.
+## ouput fault_ 0.1.0
+
+First public release. A fork of [MissedCase 1.3.1](https://github.com/DevModee/missedcase/tree/a79cdb9ea2960328ea7c18ac0585e5f5e3d9a6f4) by DevModee, with its MIT license, commands, run IDs and version 1 schemas preserved.
+
+### Added
+
+- `fault evaluate` compares visible and held-out examples on one commit. An optional known-good control checks the answer key first.
+- `fault design` generates held-out examples from a decision table without reading the implementation. `--record` keeps a private receipt that `fault replay --record` can repeat.
+- `fault demo` runs the whole idea offline in a temporary repository.
+- `fault audit` reports signs of weakened tests with a `fix` instruction per finding: removed, skipped or conditional tests, looser matchers, answers memorized from the tests, edited test commands, lower coverage thresholds and dropped cases. `--language blood` and `--language rattle` are experimental.
+- `fault explain`, `fault compare`, `fault learn`, `--adaptive` ordering and human review labels. Learning changes the order of checks and never a verdict.
+- An MCP server for protocol 2026-07-28 and earlier, with four read-only tools. None of them runs a check.
+- An agent skill with [guides](docs/integrations.md) for Codex, Claude Code, Gemini CLI, OpenCode and Cursor, plugin manifests, a GitHub Action and a VS Code extension.
+- Reproducible benchmarks that include the cases Fault misses: [detection](https://github.com/madebyouput/fault/blob/main/docs/research/benchmarks/FB-001.md) and [mutation ordering](docs/BENCHMARKS.md).
+
+### Changed from MissedCase
+
+- Full CI artifact uploads are off by default.
+- `fault audit` recognizes more ways to skip tests and memorize answers. It no longer flags ordinary comparisons, guards or renamed test files.
+- Messages use the Fault name. File names, identifiers and schemas do not change.
+- The binaries are `fault`, `ouput-fault` and `missedcase`.
+
+### Fixed
+
+- Paths such as `src/users/` or `app/home/` no longer trigger the private data filter.
+- On Windows, a `git.exe` inside the checked repository can no longer run in place of Git.
+- On Windows, checks work in folders with a short name such as `RUNNER~1`.
+- Vitest and Jest projects installed with pnpm or npm's linked strategy work, and so do property checks there.
+- A check loads workspace packages and `file:` folders from the commit with npm, pnpm and Yarn, also when an installed package imports them. Before, it could use the working files or an old copy and pass a broken commit.
+- A check names the tests it does not run instead of passing in silence. With the default `suite.files` it ends as incomplete. A pattern that starts with `!` leaves files out. See [FD-007](https://github.com/madebyouput/fault/blob/main/docs/decisions/FD-007-unselected-tests.md).
+- `fault init` includes Jest's `__tests__` folders, `-test` or `_test` names for `node:test`, and any other file that registers tests. It stops outside the repository root, and errors say when the folder is not a repository or has no commits.
+- A mutation that makes a test throw counts as detected. Before, one such mutation left a correct change as incomplete with exit code 2.
+- `node:test` files under bracketed directories such as `app/[id]/` are found.
+- Interrupting a check stops its test processes and removes its temporary copies. A process left behind by a test no longer discards the result.
+- `fault evaluate` rejects repeated keys and numbers that JSON would round in the answer key.
+- A hook lock left by a killed process expires after ten minutes.
+- The GitHub Action prints the verifier's own error message.
 
 # MissedCase history
 
@@ -47,7 +75,7 @@ Discovery, test generation, Project DNA and editor integrations are experimental
 
 ## 1.0.0
 
-- Define the [1.x compatibility policy](docs/cli.md#compatibility-in-1x) for core CLI options, exit codes, configuration and JSON reports. The published v1 schemas are unchanged.
+- Define the [1.x compatibility policy](docs/cli.md#compatibility) for core CLI options, exit codes, configuration and JSON reports. The published v1 schemas are unchanged.
 - Reject saved verdicts that contradict the observations or budget. Keep the original tool version for replay.
 - Keep passive hook failures nonblocking with global options before the command.
 - Test installation from the packed archive on Node 24 and 26 across Linux, macOS and Windows. Run the synthetic benchmark on Linux.

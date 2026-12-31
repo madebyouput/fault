@@ -1,10 +1,10 @@
 # Refactor sensitivity (experimental)
 
-A test can fail after an internal call disappears even when callers still see the same result. MissedCase can try a small rewrite or isolate an actual changed module. It checks explicit outputs before suggesting a test for review. Never delete a test based on this signal alone.
+A test can fail after an internal call disappears even when callers still see the same result. Fault can try a small rewrite or isolate an actual changed module. It checks explicit outputs before suggesting a test for review. Never delete a test based on this signal alone.
 
 ## Try a real change
 
-Use a disposable Git repository with Node 24.12 or later and [install MissedCase](../README.md). Run the local CLI from your fixture directory.
+Use a disposable Git repository with Node 24.12 or later and [install Fault](../README.md). Run the local CLI from your fixture directory.
 
 Save the following as `ship.mjs`.
 
@@ -51,7 +51,7 @@ Save `missedcase.json` with separate examples of the public behavior.
 Commit those three files. Replace `return policy.price();` with `return 5;` in the working copy. Leave the policy export in place. Run:
 
 ```sh
-node /path/to/missedcase/dist/cli.js refactors --base HEAD --worktree
+node /path/to/fault/dist/cli.js refactors --base HEAD --worktree
 ```
 
 The original test passes, then fails because the spy sees no calls. Both sampled outputs still match. The original suite must pass again in fresh copies. The result is `review`. Check whether consulting a configurable price policy is a real requirement. If it is, add a case with an alternative policy before changing the test. If only the price matters, assert the fee for both order types directly.

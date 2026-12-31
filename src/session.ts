@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -48,12 +49,32 @@ const workerPath = fileURLToPath(
 );
 
 export function workerReadRoots() {
-  const libs = ["fast-check", "zod"].map((name) => {
+  const roots = new Set([dirname(workerPath)]);
+  const own = workerPath.lastIndexOf("node_modules");
+  for (const name of ["fast-check", "zod"]) {
     const path = fileURLToPath(import.meta.resolve(name));
     const end = path.lastIndexOf("node_modules");
-    return end < 0 ? dirname(path) : path.slice(0, end + "node_modules".length);
-  });
-  return [dirname(workerPath), ...libs];
+    if (end < 0) {
+      roots.add(dirname(path));
+      continue;
+    }
+    const modules = path.slice(0, end + "node_modules".length);
+    roots.add(modules);
+    // Isolated installs, such as pnpm, resolve each package through links between store
+    // directories. Grant the link beside this package and the targets of transitive links.
+    if (own >= 0) roots.add(join(workerPath.slice(0, own + "node_modules".length), name));
+    const manifest = join(modules, name, "package.json");
+    if (!existsSync(manifest)) continue;
+    const { dependencies = {} } = JSON.parse(readFileSync(manifest, "utf8"));
+    for (const dependency of Object.keys(dependencies)) {
+      const link = join(modules, dependency);
+      if (!existsSync(link)) continue;
+      // Node's loader keeps Windows short names such as RUNNER~1, and the native call expands them.
+      roots.add(realpathSync(link));
+      roots.add(realpathSync.native(link));
+    }
+  }
+  return [...roots];
 }
 
 // The built-in permission model limits accidental writes in pure probes. It is not a sandbox.
@@ -61,7 +82,10 @@ function workerArgs(cwd: string, root: string, deps: string, coverage: boolean) 
   const allowed = new Set([
     cwd,
     ...workerReadRoots(),
-    ...(deps === "local" ? [join(root, "node_modules")] : []),
+    // The copy links to the expanded path. The root can still hold a Windows short name.
+    ...(deps === "local"
+      ? [join(root, "node_modules"), join(realpathSync.native(root), "node_modules")]
+      : []),
   ]);
   return [
     "--permission",

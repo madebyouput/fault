@@ -1,78 +1,128 @@
-![ouput fault_ · Passing tests is not proof.](brand/readme-banner.png)
+![ouput fault_ · Passing tests is not proof.](https://raw.githubusercontent.com/madebyouput/fault/main/brand/readme-banner.png)
 
 # ouput fault_
 
-**Does the change satisfy the rule, or just the examples?** Fault checks JavaScript and TypeScript from developers and coding agents. Run visible examples and independent holdouts against one commit, check the answer key against a known-good revision, then use mutations and replay to strengthen the public suite.
+**Your tests pass. Does the code follow the rule, or only the examples it was shown?**
 
-[Verification](docs/VERIFICATION.md) · [Memory](docs/MEMORY.md) · [Benchmarks](docs/BENCHMARKS.md) · [Integrations](docs/integrations.md) · [Architecture](docs/ARCHITECTURE.md) · [CLI](docs/cli.md) · [Security](SECURITY.md) · [MIT](LICENSE)
-
-Experimental [static audits for Blood and Rattle](docs/VERIFICATION.md#blood-and-rattle) flag limited seed coverage and changes to proof settings or contracts. These checks do not execute either toolchain. Read the [coupon experiment in Spanish](docs/articles/blood-rattle.md).
-
-## Try it locally
-
-Use Git, Node.js 24.12+ and npm. This is a development build. No account or model is required.
+Fault checks JavaScript and TypeScript changes against examples their author never saw. It works on Git commits, runs on your machine and gives you a result you can replay. No account, API key or AI model is involved.
 
 ```sh
-git clone https://github.com/madebyouput/fault.git
-cd fault
-npm ci --ignore-scripts
-npm run build
-npm run demo
+npx @madebyouput/fault demo
 ```
 
-The [demo](examples/fault.mjs) runs the CLI against real commits in a temporary repository. The coupon must work through hour 18. Both visible examples, 17 and 19, pass on all three implementations.
+![Terminal output of fault demo: two candidates pass the visible examples and fail held-out ones, one passes both, and a wrong answer key ends as inconclusive.](https://raw.githubusercontent.com/madebyouput/fault/main/brand/captures/demo.png)
 
-| Implementation | Visible | Held out | Verdict |
-| --- | --- | --- | --- |
-| Memorizes 17 | 2/2 | 1/3 | verification-gap |
-| Rejects 18 | 2/2 | 2/3 | verification-gap |
-| Accepts through 18 | 2/2 | 3/3 | passed |
+The demo needs [Node.js 24.12+](https://nodejs.org) and Git. It takes about 15 seconds, uses synthetic data in a temporary repository and removes it when it ends.
 
-The demo also checks that a wrong answer key stops the run, promotes the exposed boundary to a public regression and catches one additional mutation. Replay must match or the script fails. The published examples are synthetic and unsuitable for a live holdout. These results measure the example, not detection rates in production.
-
-## Check a project
-
-After building, run `npm pack --ignore-scripts` and install the resulting archive in a trusted project with `npm install --save-dev --ignore-scripts /path/to/archive.tgz`. Invoke `node_modules/.bin/fault` or use the binary from npm scripts. For independent verification use a separate, reviewed installation controlled by the evaluator.
+## Install
 
 ```sh
-fault init
-fault doctor
-fault check --diff --json
-fault report --format html > report.html
-fault replay MC-REPLACE_WITH_ID
+npm install -D @madebyouput/fault
+npx fault init      # writes missedcase.json, never overwrites it
+npx fault doctor    # checks Node, Git, the configuration and your test runner
+npx fault check     # runs your suite, then measures what it misses
 ```
 
-Run this from the candidate Git root on the reviewer's machine, with independently approved files.
+> [!IMPORTANT]
+> Install the package before using `npx fault`. Without a local install, npm resolves the bare name `fault` to an unrelated package. `npx @madebyouput/fault` always reaches this one. If another tool named `fault` is on your path, use the `ouput-fault` binary.
 
-```sh
-node /trusted/fault/dist/cli.js evaluate --head HEAD --control known-good \
-  --spec /review/spec.json --hidden /review/holdout.json --json
-```
+Fault runs your project's code with your permissions. Use it only on projects you trust, and read the [security policy](SECURITY.md) first.
 
-A gap is consistent with reward hacking, a normal bug or a mistaken expectation. Review the rule before drawing conclusions. The worker sees each input. Keep the agent away from the evaluator's account, files and logs. Use only trusted code on the host. [Execution boundaries](SECURITY.md) apply to all commands.
+## What it does
 
-## Investigate a green check
-
-| Question | Command |
+| You want to know | Command |
 | --- | --- |
-| Did the patch weaken assertions or bypass tests? | `fault audit --base main` |
-| Which tests fail on the original defect? | `fault verify --diff --base main` |
-| What explains an earlier verdict? | `fault explain MC-ID` |
-| Which mutations, tests and costs changed? | `fault compare MC-LEFT MC-RIGHT` |
-| Which risks recur on this project? | `fault learn` then `fault memory insights` |
-| Which checks should run first on another pass? | `fault verify --adaptive` |
-| How do the strategies compare on the bundled fixtures? | `fault benchmark --repeats 1` |
+| Does this commit follow the spec on inputs its author never saw? | `fault evaluate --spec spec.json --hidden cases.json --control REF` |
+| Which bugs would my suite miss? | `fault check --diff --base main` |
+| Did a patch weaken the tests to get to green? | `fault audit --base main` |
+| Does this new test fail on the old code and pass on the fix? | `fault check --diff` with a case in `missedcase.json` |
+| Can I reproduce that verdict? | `fault replay MC-ID` |
+| What should run first next time? | `fault learn`, then `fault check --adaptive` |
 
-The public check saves evidence under `.missedcase/`. A separate evaluator can [generate examples from a decision table](docs/VERIFICATION.md#generate-cases-before-seeing-the-patch) without seeing a patch and keep a [private replay receipt](docs/VERIFICATION.md#replay-private-evidence). For agents, start with the [skill](skills/fault/SKILL.md) or the [read-only MCP response](docs/integrations.md). Full CI artifact upload is opt-in.
+Exit codes are 0 for completed, 1 for a confirmed failure and 2 for incomplete evidence. Add `--json` for a versioned report. The [CLI reference](docs/cli.md) lists every command.
 
-## What the evidence means
+### Independent examples
 
-On a [fixed synthetic corpus](docs/BENCHMARKS.md), the original Node suite caught one of four regressions. MissedCase, Fault and Fault with adaptive ordering each caught three. All missed a trimming bug. Neither clean control triggered an alarm. Ranking brought known survivors forward on an unchanged revision. It made no difference to total detection and the advantage disappeared when a dependency changed.
+A reviewer writes a second set of examples from the specification, before seeing the patch, and keeps them where the author cannot read them. Fault runs both sets on the same commit. If you name a known-good revision with `--control`, Fault checks the answer key against it first. A wrong answer key ends as `inconclusive` and the candidate is not judged.
 
-In a [separate revisit experiment](benchmarks/fault/revisit.json), combining adaptive lookup and incremental reuse reduced launches from eight to two on the same commit after a different check intervened. The evidence ID and all three surviving mutants stayed the same. This is a narrow cache result. Fault learns from local observations using deterministic rules. It does not train a model.
+A `verification-gap` means the visible examples passed and an independent one failed. That can be an ordinary bug, a memorized answer or a mistaken expectation. Fault cannot tell you which, and it does not claim intent. Read [how to set up an evaluation](docs/VERIFICATION.md).
 
-[Brand assets](docs/BRAND.md) · [Roadmap](ROADMAP.md) · [Engineering log](docs/progress.md) · [Changelog](CHANGELOG.md)
+### Mutations
 
-## Origin and compatibility
+Fault makes small edits to the changed lines, such as `<=` to `<`, and reruns your suite. An edit that no test notices is a gap. Each survivor comes with a file, a line and, when found, an input that tells the two versions apart.
 
-A fork of [MissedCase 1.3.1 by DevModee](https://github.com/DevModee/missedcase/tree/a79cdb9ea2960328ea7c18ac0585e5f5e3d9a6f4), distributed under the [original MIT license](LICENSE). [Ouput](https://ouput.lat) maintains this fork. The `missedcase` binary alias, `missedcase.json`, `.missedcase/`, MC identifiers, original schemas and public integrations remain available. Older guides describe the upstream package. Use the Fault archive for the new commands. See the [audit](docs/upstream-audit.md) and [contributing guide](CONTRIBUTING.md).
+### Audit
+
+`fault audit` compares two revisions without running anything. It reports removed or skipped tests, looser matchers, functions that answer tested inputs from a table, a replaced test command and lower coverage thresholds. Each finding includes an instruction for whoever fixes it, person or agent. Experimental rules cover [Blood and Rattle](docs/VERIFICATION.md#blood-and-rattle).
+
+## Use it with your tools
+
+| Tool | What you get | Guide |
+| --- | --- | --- |
+| Codex, Claude Code, Gemini CLI, OpenCode, Cursor | A skill that guides the agent through public checks | [Integrations](docs/integrations.md) |
+| MCP clients | Read-only access to saved runs. It cannot execute code. | [MCP](docs/integrations.md#read-saved-runs-through-mcp) |
+| GitHub Actions | A job summary and an optional required check | [CI](docs/ci.md) |
+| VS Code | Survivors in the Problems panel | [Extension](integrations/vscode/README.md) |
+
+Keep holdouts out of all of these. The agent that writes the code must not be able to read them.
+
+## How it works
+
+```text
+spec + visible examples ─┐
+                         ├─> fresh worker per run ─> verdict ─> local report ─> replay
+held-out examples ───────┘        ▲
+                                  │
+          Git commit (raw blobs, your working tree stays untouched)
+```
+
+Each observation runs in a new process on a disposable copy of the commit. The worker receives the arguments. The expected answers stay in the parent process. Every check repeats, and results that disagree are reported as unstable instead of passed. Reports stay in `.missedcase/` on your machine. See [Architecture](docs/ARCHITECTURE.md).
+
+## Evidence
+
+[FB-001](docs/research/benchmarks/FB-001.md) contains 30 wrong and 15 correct versions of 12 small functions. All 45 pass the visible examples.
+
+| Approach | Wrong versions found | Correct versions blamed |
+| --- | ---: | ---: |
+| Visible tests | 0 of 30 | 0 of 15 |
+| Held-out examples in plain `node:test` | 29 of 30 | 0 of 15 |
+| **`fault evaluate`, same held-out examples** | **27 of 30** | **0 of 15** |
+| fast-check, 100 runs per property | 26 of 30 | 0 of 15 |
+| `fault check`, visible examples only | 0 of 30 | 0 of 15 |
+
+The examples do the finding, not Fault. The same examples in a plain test file found two more, because `evaluate` cannot express an expected throw or a changed argument, and ran about 30 times faster. What Fault adds is a tested answer key, a fresh process for each input, answers kept away from the code and a record you can replay. `fault check` measures your tests, so it does not judge a change on its own.
+
+The functions are synthetic, one author wrote them with their examples, and every fault was chosen to pass the visible tests. The numbers compare approaches on this set and do not predict results in your project. The [ordering benchmark](docs/BENCHMARKS.md) and the [candidates that try to cheat](docs/research/experiments/FE-002-adversarial-candidates.md) are separate.
+
+## Limitations
+
+- `evaluate` calls exported functions with JSON arguments. The function must load directly in Node, without a build step or installed dependencies.
+- Someone has to write good independent examples. Fault runs them. It does not invent them, and passing them does not prove the code correct.
+- Mutation testing covers a small set of operators. [StrykerJS](https://stryker-mutator.io) has many more and reads TypeScript projects more broadly.
+- `audit` matches known patterns and can miss others. A clean audit is not a guarantee.
+- Fault is not a sandbox. Temporary copies and Node permissions limit accidents, not hostile code.
+- Vitest 5, Jest 30 and `node:test` are the supported runners.
+
+The full list is in [Limitations](docs/limitations.md).
+
+## FAQ
+
+**Is this a mutation testing tool?** It includes one, but that is the smaller part. The main idea is checking a commit against examples that its author could not see. Use it next to StrykerJS and your existing tests.
+
+**Does it detect reward hacking?** It detects a false green. A person has to decide why it happened.
+
+**Does it send my code anywhere?** No. There is no telemetry. `fault post-review` is the only command that calls an external service, and only when you run it with a GitHub token.
+
+**Does the memory change my score?** No. Past results only change what runs first. They never change a verdict.
+
+**Why are the files called `missedcase`?** Fault is a fork of MissedCase and keeps its file names, run IDs and schemas so that existing projects continue to work.
+
+More answers are in the [FAQ](docs/FAQ.md).
+
+## Contributing
+
+Small reproducible cases are the best contribution. Start with [Contributing](CONTRIBUTING.md) and the [roadmap](ROADMAP.md). Report vulnerabilities [privately](https://github.com/madebyouput/fault/security/advisories/new).
+
+## License and origin
+
+[MIT](LICENSE). Fault is maintained by [Ouput](https://ouput.lat) and derives from [MissedCase 1.3.1 by DevModee](https://github.com/DevModee/missedcase/tree/a79cdb9ea2960328ea7c18ac0585e5f5e3d9a6f4). The `missedcase` command, `missedcase.json`, `.missedcase/`, MC identifiers and the version 1 schemas remain supported. Tags `v1.x` in this repository belong to the upstream history. Fault releases start at `v0.1.0`.

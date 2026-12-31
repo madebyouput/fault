@@ -1,14 +1,14 @@
 # CLI reference
 
-For ouput fault_, run `fault` or its compatibility alias `missedcase`. Use [evaluate](VERIFICATION.md) for independent checks. See [Fault commands](#fault-commands) for learning, audit and replay. The upstream reference follows.
+Run `fault` from the [installed package](../README.md#install). `ouput-fault` and the legacy `missedcase` start the same program. Use [evaluate](VERIFICATION.md) for independent examples and see [Fault commands](#fault-commands) for audit, learning and private replay.
 
-Use Node.js 24.12 or later. Run from a trusted Git root unless using a standalone plan with `matrix`, `stateful` or `metamorphic`. Examples use the local binary from the [installed tarball](../README.md). If your shell lacks `node_modules/.bin` on its path, replace `missedcase` with `node node_modules/@madebyouput/fault/dist/cli.js`. Use `--version` or `--help` to inspect your installation.
+Use Node.js 24.12 or later. Run from a trusted Git root unless using a standalone plan with `matrix`, `stateful` or `metamorphic`. Outside an npm script, call `npx fault` in a project where the package is installed. Without a local install npm resolves that bare name to an unrelated package, so use `npx @madebyouput/fault` instead. `--version` and `--help` inspect your installation. Try `fault demo` first. It needs no project.
 
 ```sh
-missedcase init
-missedcase doctor
-missedcase check --diff --profile quick
-missedcase report --format markdown
+fault init
+fault doctor
+fault check --diff --profile quick
+fault report --format markdown
 ```
 
 Skip `init` if you already have a [configuration](configuration.md). Review the selected files before executing project code.
@@ -37,11 +37,11 @@ Skip `init` if you already have a [configuration](configuration.md). Review the 
 | `visual` | Run the separate Playwright check and save its report under `.missedcase/visual/`. |
 | `hook` | Read a passive Stop event on stdin and return a JSON notification. No edits or automatic retries. |
 
-Use `--config FILE` for a project-relative JSON file with any command except `report`, `post-review`, `mcp` and `memory`. Use `--json` for structured output, `--verbose` for expanded terminal reports or history, and `--no-color` or `NO_COLOR` for plain output.
+Use `--config FILE` for a project-relative JSON file with the commands that read a configuration. The CLI rejects flags a command does not use. Use `--json` for structured output, `--verbose` for expanded terminal reports or history, and `--no-color` or `NO_COLOR` for plain output.
 
 ## Incremental mutations
 
-Run `missedcase check --incremental` or `missedcase scan --incremental` after a trusted local check. Start with a small --max-mutants limit and raise it on the next invocation. The last local report supplies reusable observations. The baseline always reruns. The complete selected snapshot fingerprint, runtime, configuration, runner versions, seed, repetition count, candidate and baseline must match. Any change to a snapshotted file invalidates reuse. This conservative cache does not infer which files import each other.
+Run `fault check --incremental` or `fault scan --incremental` after a trusted local check. Start with a small --max-mutants limit and raise it on the next invocation. The last local report supplies reusable observations. The baseline always reruns. The complete selected snapshot fingerprint, runtime, configuration, runner versions, seed, repetition count, candidate and baseline must match. Any change to a snapshotted file invalidates reuse. This conservative cache does not infer which files import each other.
 
 Only consistent detections and simple survivals without extra cases or search results qualify. Cached entries count toward the mutation selection limit but consume no adapter launches. See budget.reused for their IDs. Replay and regressions run fresh. A tight process budget may prevent a cold replay. Use a fresh run for release decisions, after changing installed dependencies, or when external state or time affects the suite. Never restore reports from untrusted jobs. A content digest is not authentication.
 
@@ -76,22 +76,30 @@ The table assumes no configured `base`. A configured base changes the reference 
 
 A matched `replay` returns the reproduced code, including 1 for a reproduced failure. Divergence returns 2. Reading a valid `report` returns 0 regardless of its saved verdict. The passive `hook` returns 0 even if verification needs attention.
 
-## Compatibility in 1.x
+## Compatibility
 
-Automations can rely on the documented flags for `init`, `doctor`, `check`, `report` and `replay`, the exit codes above, and the version 1 configuration and report schemas shipped in `schemas/`. Breaking changes to these interfaces require a new major release. The schema version and CLI version advance independently. Passing JSON Schema validation alone cannot check every cross-field rule or local dependency.
+Fault 0.x can change its commands and output between minor releases. The changelog lists every such change. These interfaces are inherited from MissedCase 1.x and stay stable during 0.x:
+
+- the documented flags of `init`, `doctor`, `check`, `report` and `replay`
+- the exit codes above
+- the version 1 configuration and report schemas in `schemas/`
+- the `missedcase` command, `missedcase.json`, `.missedcase/` and MC identifiers
+
+Schema versions and CLI versions advance independently. Passing JSON Schema validation alone cannot check every cross-field rule or local dependency.
 
 Use `check --json`, `report --format json` or `replay MC-ID --json` for a full report. Check for `schemaVersion` before reading observations. An invocation that fails before producing evidence can return an error object with `error` and `exitCode` instead. A completed check with exit code 2 can still provide a report with partial evidence. Treat identifiers as opaque. Avoid parsing prose, terminal colors, HTML or Markdown.
 
 Reading a report and reproducing it are separate operations. Keep the original CLI archive, Node version, platform, dependencies, configuration, revisions and local evidence for replay. A patch release can change classifications, timing or mutation selection. Run IDs need not match across tool versions.
 
-Project DNA ranking and learning, regression cards, agent hooks and visual checks remain experimental. Their storage layouts and behavior can change within 1.x. The CLI is the supported entry point. Files under `dist/` are internal modules.
+Project DNA ranking and learning, regression cards, agent hooks and visual checks remain experimental. Their storage layouts and behavior can change in any release. The CLI is the supported entry point. Files under `dist/` are internal modules.
 
 ## Fault commands
 
-The `fault` and `missedcase` binaries in the Ouput package share an entry point. Both accept `--json`. Run at the trusted Git root except for reviewer design and synthetic benchmarks. The new commands supplement the upstream reference.
+These commands were added by Fault. Run them at the trusted Git root, except `demo`, `design` and `benchmark`.
 
 | Command | Purpose |
 | --- | --- |
+| `demo` | Run the self-contained coupon example offline in a temporary repository and remove it. Accepts `--json`. |
 | `verify` | Alias for `check`. Both accept `--adaptive` for learned ordering. Add `--incremental` to opt into eligible reuse. |
 | `learn [MC-ID]` | Index a trusted public report, defaulting to the latest. |
 | `memory insights` | Show risk estimates, costs, dependency changes, stale evidence and reviewer decisions. |
@@ -101,7 +109,7 @@ The `fault` and `missedcase` binaries in the Ouput package share an entry point.
 | `replay --record FILE` | Verify a private receipt again. Keep it outside the project. |
 | `explain [MC-ID]` | Show reasons, uncompleted work and cost in a public report. |
 | `compare MC-LEFT MC-RIGHT` | Show changed verdicts, coverage of IDs and costs without re-execution. |
-| `audit [--diff] [--base REF]` | Identify syntactic review signals, including mock assertions. Findings are advisory. |
+| `audit [--diff] [--base REF]` | Report [signs of weakened tests](VERIFICATION.md#review-a-suspicious-pass) without running the project. Findings are advisory. |
 | `audit --language blood` or `audit --language rattle` | Inspect [seed ranges, proof settings and contracts](VERIFICATION.md#blood-and-rattle) in Git snapshots. Static review only. |
 | `benchmark [--repeats N]` | Run the [synthetic comparison](BENCHMARKS.md), 1 to 20 repeats, default 3. |
 

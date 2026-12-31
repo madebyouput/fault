@@ -22,10 +22,10 @@ Mock audit flags the assertion on `fee`. The factory leaves `total` intact, so i
 ## Run locally
 
 ```sh
-missedcase mock-audit
-missedcase mock-audit --diff --base main --head HEAD --json
-missedcase mock-audit --diff --worktree
-missedcase mock-audit --config missedcase.json
+fault mock-audit
+fault mock-audit --diff --base main --head HEAD --json
+fault mock-audit --diff --worktree
+fault mock-audit --config missedcase.json
 ```
 
 Run from a Git root. The command reads test source without running the tests, loading project modules or changing files. It checks JavaScript and TypeScript files matched by `suite.files`, using the default test globs when the config or file suite is absent.

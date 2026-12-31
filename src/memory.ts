@@ -36,7 +36,7 @@ function key(card: Card) {
 
 function load(root: string, id: string) {
   if (!/^REG-[A-F0-9]{20}$/.test(id))
-    throw new Error("Choose a full REG- identifier from missedcase memory.");
+    throw new Error("Choose a full REG- identifier from fault memory.");
   const data = cardSchema.safeParse(
     readJson(root, `.missedcase/memory/${id}.json`, 8 * 1024 * 1024),
   );

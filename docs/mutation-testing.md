@@ -3,8 +3,8 @@
 Start with a passing baseline and keep the new case outside that suite. In the [coupon example](configuration.md), changing `<=` to `<` leaves hours 17 and 19 unchanged. The extra case at 18 distinguishes the outputs. The report counts this as a survivor of the original suite with `detectedBy` set to `C1`.
 
 ```sh
-missedcase check --diff --profile standard
-missedcase report --format json
+fault check --diff --profile standard
+fault report --format json
 ```
 
 ## Scope and execution
@@ -15,7 +15,7 @@ Sources exclude recognized tests, fixtures, generated files, bundles, declaratio
 
 Each synthetic variant changes one token in a temporary copy. Supported swaps are strict versus inclusive comparisons, equality versus inequality, logical AND versus OR, addition versus subtraction, multiplication versus division and boolean literals. File digest, offsets, one-based line and column, original token and replacement identify the edit. Generic ordering follows file path and source position. [Project DNA](project-dna.md) can prioritize compatible edits.
 
-The engine repeats the baseline suite on each variant. A consistent assertion failure with unchanged test discovery counts as `detected`. Changed discovery, errors, timeouts and unstable outcomes are reported separately. For a survivor the engine tries matching cases whose candidate assertions passed consistently. An extra failure must repeat before it counts. Generated properties do not participate in this score.
+The engine repeats the baseline suite on each variant. A consistent assertion failure with unchanged test discovery counts as `detected`. So does a variant that makes a test throw on every repeat, as long as every test still ran. Failed imports, changed discovery, timeouts and unstable outcomes are reported separately. In a `probe` suite a throwing call stays inconclusive, because Fault cannot tell it from a module that did not load. For a survivor the engine tries matching cases whose candidate assertions passed consistently. An extra failure must repeat before it counts. Generated properties do not participate in this score.
 
 ## Read the denominator
 

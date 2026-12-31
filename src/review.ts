@@ -101,7 +101,7 @@ export function reviewPlan(root: string, config: Config, freeze = false, candida
     digest(readJson(root, `.missedcase/${file}`)) !== digest({ receipt, cases, tests })
   )
     throw new Error(
-      "The plan is missing or changed. Review it and run missedcase review --freeze before checking.",
+      "The plan is missing or changed. Review it and run fault review --freeze before checking.",
     );
   return receipt;
 }

@@ -9,6 +9,9 @@ const fullHash = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const oversized =
   "Snapshot exceeds 20,000 files or 128 MiB. Select a smaller checkout and exclude generated artifacts.";
 
+// Windows would run a git.exe planted in the candidate checkout before the one on PATH.
+process.env.NoDefaultCurrentDirectoryInExePath = "1";
+
 export function git(root: string, args: string[], input?: string, acceptable = [0]): Buffer {
   const result = spawnSync(
     "git",
@@ -31,6 +34,7 @@ export function git(root: string, args: string[], input?: string, acceptable = [
         ...process.env,
         GIT_OPTIONAL_LOCKS: "0",
         GIT_TERMINAL_PROMPT: "0",
+        LC_ALL: "C",
         GIT_NO_LAZY_FETCH: "1",
         GIT_CONFIG_NOSYSTEM: "1",
         GIT_CONFIG_GLOBAL: process.platform === "win32" ? "NUL" : "/dev/null",
@@ -38,11 +42,23 @@ export function git(root: string, args: string[], input?: string, acceptable = [
     },
   );
   if (result.error || result.status === null || !acceptable.includes(result.status)) {
+    if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT")
+      throw new Error("Git was not found. Install it and check that it is on PATH.");
+    const reason = String(result.stderr ?? "");
+    if (/not a git repository/i.test(reason))
+      throw new Error("This folder is not a Git repository. Run git init and commit your files.");
+    if (/dubious ownership/i.test(reason))
+      throw new Error("Another user owns this repository. Run Fault as its owner.");
     throw new Error(
       `Git ${args[0]} failed. Run from the repository root and fetch the required revisions and blobs first.`,
     );
   }
   return result.stdout;
+}
+
+export function requireRoot(root: string) {
+  if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
+    throw new Error("Run Fault at the Git repository root.");
 }
 
 export function validRef(ref: string): boolean {
@@ -54,10 +70,20 @@ export function validRef(ref: string): boolean {
 export function revision(root: string, ref: string): string {
   if (!validRef(ref))
     throw new Error("Invalid Git revision. Specify a branch, tag or commit hash.");
-  const commit = git(root, ["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`])
+  const commit = git(
+    root,
+    ["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`],
+    undefined,
+    [0, 1],
+  )
     .toString()
     .trim();
-  if (!fullHash.test(commit)) throw new Error("Cannot resolve commit. Fetch the missing revision.");
+  if (!fullHash.test(commit))
+    throw new Error(
+      ref === "HEAD"
+        ? "This repository has no commits yet. Commit your files first."
+        : `Cannot find revision ${ref}. Check the name or fetch it.`,
+    );
   return commit;
 }
 
@@ -72,7 +98,7 @@ export function parents(root: string, commit: string): string[] {
 
 export function commonBase(root: string, head: string, base?: string): string | null {
   if (!base) return parents(root, head)[0] ?? null;
-  const sha = git(root, ["merge-base", head, revision(root, base)])
+  const sha = git(root, ["merge-base", head, revision(root, base)], undefined, [0, 1])
     .toString()
     .trim();
   if (!fullHash.test(sha)) throw new Error("No common ancestor. Fetch full Git history.");
@@ -85,9 +111,18 @@ export type Snapshot = {
   files: ReadonlyMap<string, Buffer>;
   locks: Record<string, string>;
   omitted: number;
+  /** Paths behind `omitted`. Reports keep the count and name only affected tests and sources. */
+  dropped?: string[];
+  /** The links and submodules among them. */
+  links?: string[];
 };
 
-function summarize(commit: string, files: Map<string, Buffer>, omitted: number): Snapshot {
+function summarize(
+  commit: string,
+  files: Map<string, Buffer>,
+  dropped: string[],
+  links: string[],
+): Snapshot {
   const entries = Array.from(files.keys())
     .sort()
     .map((file) => [file, hash(files.get(file) ?? "")] as const);
@@ -98,7 +133,15 @@ function summarize(commit: string, files: Map<string, Buffer>, omitted: number):
       ),
     ),
   );
-  return { revision: commit, tree: digest(entries), files, locks, omitted };
+  return {
+    revision: commit,
+    tree: digest(entries),
+    files,
+    locks,
+    omitted: dropped.length,
+    dropped,
+    links,
+  };
 }
 
 function checkPath(seen: Set<string>, file: string) {
@@ -117,14 +160,16 @@ export function committed(root: string, commit: string): Snapshot {
   const records = git(root, ["ls-tree", "-rz", "--full-tree", commit]).toString().split("\0");
   const blobs: { file: string; oid: string }[] = [];
   const seen = new Set<string>();
-  let omitted = 0;
+  const dropped: string[] = [];
+  const links: string[] = [];
   for (const record of records) {
     if (!record) continue;
     const tab = record.indexOf("\t");
     const file = record.slice(tab + 1);
     const [mode, type, oid] = record.slice(0, tab).split(" ");
     if (excluded(file) || mode === "120000" || type !== "blob") {
-      omitted++;
+      dropped.push(file);
+      if (!excluded(file)) links.push(file);
       continue;
     }
     if (!oid || !fullHash.test(oid))
@@ -134,7 +179,7 @@ export function committed(root: string, commit: string): Snapshot {
   }
   if (blobs.length > maxFiles) throw new Error(oversized);
   const files = new Map<string, Buffer>();
-  if (blobs.length === 0) return summarize(commit, files, omitted);
+  if (blobs.length === 0) return summarize(commit, files, dropped, links);
   const data = git(root, ["cat-file", "--batch"], `${blobs.map(({ oid }) => oid).join("\n")}\n`);
   let pos = 0;
   for (const { file, oid } of blobs) {
@@ -156,7 +201,7 @@ export function committed(root: string, commit: string): Snapshot {
     pos += size + 1;
     if (pos > maxBytes) throw new Error(oversized);
   }
-  return summarize(commit, files, omitted);
+  return summarize(commit, files, dropped, links);
 }
 
 /** Explicitly selected working files. Untracked, non-ignored files participate in the fingerprint. */
@@ -166,26 +211,30 @@ export function working(root: string, commit: string): Snapshot {
     .split("\0");
   const files = new Map<string, Buffer>();
   const seen = new Set<string>();
-  let omitted = 0,
-    bytes = 0;
+  const dropped: string[] = [];
+  const links: string[] = [];
+  let bytes = 0;
   for (const file of names) {
     if (!file || file.startsWith(".missedcase/")) continue;
     if (excluded(file)) {
-      omitted++;
+      dropped.push(file);
       continue;
     }
     checkPath(seen, file);
     const path = inside(root, file);
     const stat = lstatSync(path, { throwIfNoEntry: false });
     if (!stat?.isFile()) {
-      if (stat) omitted++;
+      if (stat) {
+        dropped.push(file);
+        links.push(file);
+      }
       continue;
     }
     bytes += stat.size;
     if (bytes > maxBytes || files.size >= maxFiles) throw new Error(oversized);
     files.set(file, readFileSync(path));
   }
-  return summarize(commit, files, omitted);
+  return summarize(commit, files, dropped, links);
 }
 
 export interface Pair {
@@ -198,8 +247,7 @@ export function snapshots(
   root: string,
   options: { base?: string | undefined; head?: string | undefined; worktree: boolean },
 ): Pair {
-  if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
-    throw new Error("Run MissedCase at the Git repository root.");
+  requireRoot(root);
   if (options.worktree && options.head && options.head !== "HEAD")
     throw new Error("Choose either --worktree or --head. A working snapshot starts at HEAD.");
   const head = revision(root, options.head ?? "HEAD");

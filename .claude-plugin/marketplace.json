@@ -1,0 +1,13 @@
+{
+  "name": "ouput",
+  "description": "ouput fault_ plugin",
+  "owner": { "name": "Ouput", "url": "https://ouput.lat" },
+  "plugins": [
+    {
+      "name": "fault",
+      "source": "./",
+      "description": "Verify that tests distinguish a specific regression.",
+      "skills": ["./skills/fault"]
+    }
+  ]
+}

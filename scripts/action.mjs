@@ -38,6 +38,9 @@ function parseEvidence(text) {
   }
 }
 const report = parseEvidence(child.stdout);
+// The CLI already filters this message for public output.
+if (typeof report?.error === "string")
+  throw new Error(`ouput fault_: ${report.error.replace(/[\r\n]+/g, " ")}`);
 if (report?.schemaVersion !== 1 || !/^MC-[A-F0-9]{20}$/.test(report.id) || report.exitCode !== child.status) {
   throw new Error("Invalid report. Run fault doctor and check the configured Git base.");
 }

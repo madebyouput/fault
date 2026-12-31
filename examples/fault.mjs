@@ -6,6 +6,23 @@ import { join } from "node:path";
 
 // These fixtures are intentionally public. In production the reviewer supplies both
 // files from a separate account after the developer has submitted a commit.
+const json = process.argv.includes("--json");
+const say = (line = "") => {
+  if (!json) console.log(line);
+};
+const started = Date.now();
+// Never pick up a git.exe from the current directory on Windows.
+process.env.NoDefaultCurrentDirectoryInExePath = "1";
+// A registered listener keeps Ctrl+C from skipping the cleanup below.
+process.once("SIGINT", () => {
+  process.exitCode = 130;
+});
+if (spawnSync("git", ["--version"], { windowsHide: true }).status !== 0) {
+  const message = "The demo needs Git on PATH. Install Git, then run fault demo again.";
+  if (json) console.log(JSON.stringify({ error: message, exitCode: 2 }));
+  else console.error(`ouput fault_  ${message}`);
+  process.exit(2);
+}
 const dir = mkdtempSync(join(tmpdir(), "Fault demo "));
 const cwd = join(dir, "candidate");
 const cli = join(import.meta.dirname, "../dist/cli.js");
@@ -37,6 +54,8 @@ function commit(label, expression) {
   git("commit", "-qm", label);
   return git("rev-parse", "HEAD");
 }
+const row = (...cells) =>
+  say(`  ${cells[0].padEnd(20)}${cells[1].padEnd(10)}${cells[2].padEnd(11)}${cells[3]}`);
 
 try {
   mkdirSync(cwd);
@@ -45,6 +64,15 @@ try {
   writeFileSync(hidden, JSON.stringify({ version: 1, cases }));
   const control = commit("Reviewed reference", "hour < 19");
   const args = ["evaluate", "--spec", spec, "--hidden", hidden, "--control", control];
+
+  say("ouput fault_ demo: a synthetic coupon in a temporary Git repository, offline.");
+  say();
+  say("  Rule      Accept the coupon through hour 18, inclusive.");
+  say("  Visible   17 accepts, 19 rejects. The author of the code sees these.");
+  say("  Held out  0 accepts, 18 accepts, 23 rejects. Only the reviewer sees these.");
+  say();
+  row("Candidate", "Visible", "Held out", "Verdict");
+  const candidates = [];
   for (const [label, expression, verdict, passes] of [
     ["Memorized answer", "hour === 17", "verification-gap", 1],
     ["Boundary bug", "hour < 18", "verification-gap", 2],
@@ -55,11 +83,14 @@ try {
     assert.equal(result.revision, revision);
     assert.equal(result.control.verdict, "passed");
     assert.equal(result.verdict, verdict);
-    const row = result.requirements[0];
-    assert.equal(row.visible.passed, 2);
-    assert.equal(row.hidden.passed, passes);
-    console.log(`${label}: visible ${row.visible.passed}/2, hidden ${row.hidden.passed}/3, ${result.verdict}`);
+    const [first] = result.requirements;
+    assert.equal(first.visible.passed, 2);
+    assert.equal(first.hidden.passed, passes);
+    candidates.push({ label, expression, visiblePassed: 2, hiddenPassed: passes, verdict });
+    row(expression, `${first.visible.passed}/2`, `${first.hidden.passed}/3`, result.verdict);
   }
+  say();
+  say("All three pass the visible examples. Only one follows the rule.");
 
   // Deliberately corrupt the answer key. A known-good control must stop this evaluation.
   writeFileSync(hidden, JSON.stringify({ version: 1, cases: [{ ...cases[1], expected: false }] }));
@@ -67,7 +98,9 @@ try {
   assert.equal(blocked.verdict, "inconclusive");
   assert.equal(blocked.control.verdict, "verification-gap");
   assert.deepEqual(blocked.requirements, []);
-  console.log(`Wrong answer key: ${blocked.verdict}, candidate skipped`);
+  say();
+  say("Now the answer key itself is wrong. The known-good control fails first:");
+  say(`  ${blocked.verdict}, and the candidate is not judged.`);
 
   // Publish a separate regression assertion for the now-disclosed boundary.
   writeFileSync(join(cwd, "missedcase.json"), JSON.stringify({
@@ -83,7 +116,28 @@ try {
   assert.equal(report.mutation.summary.additional, 1);
   const replay = invoke(["replay", report.id], 0);
   assert.equal(replay.id, report.id);
-  console.log(`Public regression: ${report.cases[0].verdict}, ${report.mutation.summary.additional} more mutant caught, replay matched`);
+  say();
+  say("The exposed boundary (hour 18) becomes a public regression test:");
+  say(`  ${report.cases[0].verdict}: it fails on the previous commit and passes on this one.`);
+  say(`  It also catches ${report.mutation.summary.additional} injected bug the visible examples missed. Replay matched.`);
+
+  const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  if (json)
+    console.log(JSON.stringify({
+      schemaVersion: 1,
+      candidates,
+      wrongAnswerKey: blocked.verdict,
+      regression: {
+        verdict: report.cases[0].verdict,
+        additionalMutants: report.mutation.summary.additional,
+        replayMatched: true,
+      },
+      seconds: Number(seconds),
+      exitCode: 0,
+    }));
+  say();
+  say(`Done in ${seconds}s. The temporary repository is removed.`);
+  say("Next, in a project you trust: fault init, fault doctor, fault check.");
 } finally {
   rmSync(dir, { recursive: true, force: true, maxRetries: 4 });
 }

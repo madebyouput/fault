@@ -15,3 +15,6 @@ playwright-report/
 test-results/
 .DS_Store
 Thumbs.db
+
+# Private launch drafts (never commit to the public repository)
+docs/launch/

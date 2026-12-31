@@ -38,7 +38,7 @@ export default class JestReporter {
     if (result.wasInterrupted || result.numRuntimeErrorTestSuites || result.snapshot.failure)
       summary.errors++;
     for (const suite of result.testResults) {
-      summary.files.push(suite.testFilePath);
+      if (suite.testResults.length) summary.files.push(suite.testFilePath);
       if (suite.testExecError || !suite.testResults.length) summary.errors++;
       for (const test of suite.testResults) collect(summary, suite.testFilePath, test);
     }

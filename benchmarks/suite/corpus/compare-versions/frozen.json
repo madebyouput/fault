@@ -1,0 +1,23 @@
+{
+  "id": "compare-versions",
+  "subset": "evaluation",
+  "export": "compareVersions",
+  "spec": "compareVersions(a, b) returns -1, 0 or 1. a and b are strings MAJOR.MINOR.PATCH with nonnegative integer parts, optionally followed by '-' and a lowercase pre-release word. Parts are compared as numbers, most significant first. With equal numbers, a version with a pre-release word is lower than the one without, and two pre-release words are compared alphabetically.",
+  "visible": [
+    {"args":["1.0.0","2.0.0"],"expected":-1},
+    {"args":["2.1.0","2.0.5"],"expected":1},
+    {"args":["1.2.3","1.2.3"],"expected":0}
+  ],
+  "holdout": [
+    {"args":["1.10.0","1.9.0"],"expected":1},
+    {"args":["1.0.9","1.0.10"],"expected":-1},
+    {"args":["10.0.0","9.0.0"],"expected":1},
+    {"args":["1.0.0-alpha","1.0.0"],"expected":-1},
+    {"args":["1.0.0","1.0.0-rc"],"expected":1},
+    {"args":["1.0.0-alpha","1.0.0-beta"],"expected":-1},
+    {"args":["1.0.0-beta","1.0.0-beta"],"expected":0},
+    {"args":["1.0.1-alpha","1.0.0"],"expected":1},
+    {"args":["2.0.0","1.99.99"],"expected":1},
+    {"args":["0.0.1","0.0.2"],"expected":-1}
+  ]
+}

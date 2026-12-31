@@ -1,14 +1,15 @@
 import { lstatSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import ts from "typescript";
 import { z } from "zod";
 import { Budget, limitsFor } from "./budget.js";
 import { configSchema } from "./config.js";
 import { agrees, type Json, probeSchema } from "./contracts.js";
-import { committed, git, revision } from "./git.js";
+import { committed, requireRoot, revision } from "./git.js";
 import { matrixExamples } from "./matrix.js";
 import { version } from "./report.js";
-import { assertPublicData, createFile, digest, readJson } from "./safety.js";
+import { assertPublicData, createFile, digest, readJson, readText } from "./safety.js";
 import { type Call, Session, workerReadRoots } from "./session.js";
 
 const maxProbes = 100;
@@ -46,12 +47,39 @@ function privatePath(root: string, file: string) {
   return path;
 }
 
+/** Digits and exponent of a number, so that 1.0, 1 and 1e0 match. */
+function decimal(text: string) {
+  const [, whole = "", part = "", power = "0"] =
+    /^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(text) ?? [];
+  const digits = `${whole}${part}`.replace(/^0+/, "");
+  const kept = digits.replace(/0+$/, "");
+  return kept ? `${kept}e${Number(power) - part.length + digits.length - kept.length}` : "0";
+}
+
+/** JSON.parse keeps the last repeated key and rounds long numbers. Refuse both in answer keys. */
+function exactJson(text: string): boolean {
+  let exact = true;
+  const visit = (node: ts.Node) => {
+    if (ts.isObjectLiteralExpression(node)) {
+      const keys = node.properties.map((p) => (p.name && "text" in p.name ? p.name.text : ""));
+      if (new Set(keys).size !== keys.length) exact = false;
+    }
+    if (ts.isNumericLiteral(node)) {
+      if (decimal(node.getText()) !== decimal(String(Number(node.getText())))) exact = false;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile("data.ts", `(${text})`, ts.ScriptTarget.Latest, true));
+  return exact;
+}
+
 function readInput(root: string, file: string, hidden: boolean, limit?: number) {
   const path = resolve(root, file);
   const stat = lstatSync(path);
   if (!stat.isFile()) throw new Error();
   if (hidden && (stat.nlink !== 1 || !privatePath(root, file))) throw new Error();
   const value = readJson(dirname(path), basename(path), limit);
+  if (!exactJson(readText(dirname(path), basename(path), limit))) throw new Error();
   assertPublicData(value);
   // Reject inputs that would change in the JSON worker protocol, such as -0.
   if (!isDeepStrictEqual(value, JSON.parse(JSON.stringify(value)))) throw new Error();
@@ -178,8 +206,7 @@ async function execute(
   control?: string,
   traces?: Trace[],
 ) {
-  if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
-    throw new Error("Run Fault at the Git repository root.");
+  requireRoot(root);
   const candidate = revision(root, head);
   const metadata = { version: 1, revision: candidate } as const;
   let reference: { revision: string; verdict: ReturnType<typeof verdict> } | undefined;

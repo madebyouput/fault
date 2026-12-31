@@ -1,16 +1,24 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, it } from "vitest";
 import { repo } from "../repository.js";
 
-function cli(cwd: string, args: string[], code = 0, input = "", env: Record<string, string> = {}) {
+function cli(
+  cwd: string,
+  args: string[],
+  code = 0,
+  input = "",
+  env: Record<string, string> = {},
+  timeout = 40000,
+) {
   const result = spawnSync(process.execPath, [resolve("dist/cli.js"), ...args], {
     cwd,
     encoding: "utf8",
     input,
     env: { ...process.env, ...env },
-    timeout: 40000,
+    timeout,
     windowsHide: true,
     maxBuffer: 4 * 1024 * 1024,
   });
@@ -235,3 +243,21 @@ it("reports missing base and runner together without editing the checkout", () =
   );
   expect(r.git("status", "--porcelain")).toBe("");
 });
+
+it("runs the self-contained demo from any directory and removes its repository", () => {
+  const r = repo();
+  const temp = mkdtempSync(join(tmpdir(), "demo temp "));
+  try {
+    const env = { TEMP: temp, TMP: temp, TMPDIR: temp };
+    const result = JSON.parse(cli(r.root, ["demo", "--json"], 0, "", env, 160_000));
+    expect(result.candidates.map((c: { verdict: string }) => c.verdict)).toEqual([
+      "verification-gap",
+      "verification-gap",
+      "passed",
+    ]);
+    expect(result).toMatchObject({ wrongAnswerKey: "inconclusive", exitCode: 0 });
+    expect(readdirSync(temp).filter((name) => name.startsWith("Fault demo "))).toEqual([]);
+  } finally {
+    rmSync(temp, { recursive: true, force: true, maxRetries: 4 });
+  }
+}, 170_000);

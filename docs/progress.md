@@ -36,3 +36,22 @@ Local verification passed 191 tests with five visual skips. The separate visual 
 ## 7 - Rattle on Linux
 
 The first workflow stopped at the version check with exit 141. Capturing the version before matching it fixed the pipeline. [Run 52818549887](https://github.com/madebyouput/fault/actions/runs/52818549887) passed the Fault audit and all four native controls with the pinned community build of Rattle 3237c149. See [CI](ci.md#rattle-on-linux) for the exact scope and [public precedents](articles/blood-rattle.md#antecedentes-públicos) for related work.
+
+## 8 - Preparing 0.1.0
+
+Work on branch `release/0.1.0`, not published. Windows 11, Node 26.7.0, npm 11.19.0 unless noted.
+
+- **Audit.** Six edits that weaken tests went unnoticed. All six are now reported, with a control commit that stays clean. This is a regression check, not a detection rate. See [FE-001](research/experiments/FE-001-audit-weakening.md).
+- **Package tested by a separate role.** An agent that did not write the code worked from the installed archive. It found one blocker: with npm workspaces or `file:` dependencies, `check` loaded the working files instead of the commit and could pass a broken commit. Workspace links now lead to the copied revision, and the new test fails on the previous code. It also found misleading Git errors, `init` running in a subdirectory and Jest's `__tests__` folder being ignored. Those are fixed. The Node 24.12.0 checks passed.
+- **Second round.** The same role found that `check` passed while `npm test` failed on a test outside the default patterns. It also found two more ways to test the checkout or an old copy instead of the commit, plus missed and noisy audit signals. Fixed, with tests. See [FD-007](decisions/FD-007-unselected-tests.md), [FE-003](research/experiments/FE-003-workspace-links.md) and [FE-001](research/experiments/FE-001-audit-weakening.md).
+- **Third round.** No blocker. Three silent passes remained in narrower cases: unusual ways to register tests, submodules and some pnpm and Yarn layouts. `init` also selected samples and Playwright files. Fixed, with tests in `tests/unit/selection.test.ts` and `tests/e2e/environments.test.ts`.
+- **Known gaps left for 0.2.** Monorepos that test each package from its own folder get a warning, not support. Copying large installed packages can use up the time limit. `hook` compares with HEAD, so it misses broken code that an agent already committed. In Vitest, a mutation caught together with a snapshot or by `toThrow` can stay inconclusive.
+- **Gaming attempts.** None of eight candidates that try to pass without following the rule got a `passed` verdict. See [FE-002](research/experiments/FE-002-adversarial-candidates.md).
+- **Benchmark.** [FB-001](research/benchmarks/FB-001.md) compares six approaches on 45 synthetic versions. Held-out examples found 29 of 30 faults in a plain test file and 27 through `evaluate`. `check` with visible examples only found none and left four correct versions incomplete. Three of those four came from a mutation that made a test throw, which now counts as detected ([FD-006](decisions/FD-006-throwing-mutants.md)). A second run after that fix left one incomplete.
+- **Installs.** pnpm and npm's linked strategy failed before and now have coverage in the package test.
+- **Distribution.** One [page per channel](distribution/README.md), with sources and the steps that need a person. [Release process](releases/PROCESS.md).
+- **Research.** [Index](research/INDEX.md) of papers, alternatives, experiments and rejected ideas.
+- **MCP and agents.** The server speaks 2026-07-28 and negotiates older versions. Codex, Claude Code, Gemini CLI and OpenCode connected on Windows without model calls. Cursor was not installed. No tool runs checks.
+- **VS Code.** The extension runs checks after confirmation. Tested in VS Code 1.151.1 on Windows. Dialogs were not reviewed by a person.
+
+The new code has not run on Linux or macOS. That needs the branch on GitHub, which waits for approval.

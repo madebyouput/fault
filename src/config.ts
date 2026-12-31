@@ -3,9 +3,10 @@ import { matchesGlob } from "node:path";
 import { z } from "zod";
 import { limitsSchema, profileSchema } from "./budget.js";
 import { caseSchema, fileSchema, idSchema, probeSchema } from "./contracts.js";
-import { validRef } from "./git.js";
+import { requireRoot, validRef, working } from "./git.js";
 import { propertySchema } from "./properties.js";
 import { assertPublicData, createFile, digest, inside, projectFile, readJson } from "./safety.js";
+import { select } from "./selection.js";
 import { visualSchema } from "./visual.js";
 
 export const configFile = "missedcase.json";
@@ -31,6 +32,19 @@ const patterns = z.array(glob).min(1).max(64);
 export const testGlobs = [
   "**/*.{test,spec}.{js,ts,mjs,mts,cjs,cts,jsx,tsx}",
   "**/{test,tests}/**/test-*.{js,mjs,cjs,ts}",
+];
+/** Names that each runner finds on its own but Fault's shared patterns leave out. */
+const runnerGlobs = {
+  node: ["**/*{-,_}test.{js,mjs,cjs,ts,mts,cts}"],
+  jest: [
+    "**/__tests__/**/*.{js,ts,mjs,mts,cjs,cts,jsx,tsx}",
+    "**/{test,spec}.{js,ts,mjs,mts,cjs,cts,jsx,tsx}",
+  ],
+  vitest: [],
+};
+export const defaultGlobs = (runner: keyof typeof runnerGlobs) => [
+  ...testGlobs,
+  ...runnerGlobs[runner],
 ];
 export const suiteSchema = z.discriminatedUnion("runner", [
   z.strictObject({
@@ -148,9 +162,7 @@ export function loadConfig(root: string, file = configFile): Config {
   if (!projectFile(file) || !file.endsWith(".json"))
     throw new Error("Choose a relative project JSON file for --config.");
   if (!existsSync(inside(root, file)))
-    throw new Error(
-      `No ${file} found. Run missedcase init or pass --config with an existing file.`,
-    );
+    throw new Error(`No ${file} found. Run fault init or pass --config with an existing file.`);
   const value = readJson(root, file);
   assertPublicData(value);
   const result = configSchema.safeParse(value);
@@ -181,15 +193,32 @@ export function detectRunner(root: string): "node" | "vitest" | "jest" {
 export function init(root: string, file = configFile) {
   if (!projectFile(file) || !file.endsWith(".json") || file === "package.json")
     throw new Error("Choose a project JSON path such as missedcase.json.");
+  requireRoot(root);
+  const runner = detectRunner(root);
+  const globs = defaultGlobs(runner);
+  let files: ReadonlyMap<string, Buffer> = new Map();
+  try {
+    files = working(root, "").files;
+  } catch {
+    // An oversized or unportable checkout is reported by the first check.
+  }
+  // Name the tests that only this project's layout reveals, such as test/cart.js.
+  const extra = select(files, runner, globs)
+    .missed.map((file) => file.replaceAll("[", "[[]"))
+    .slice(0, 64 - globs.length);
   const config = {
     version: 1,
-    suite: { runner: detectRunner(root), files: testGlobs },
+    suite: { runner, files: [...globs, ...extra] },
     cases: [],
   };
   createFile(root, file, `${JSON.stringify(config, null, 2)}\n`);
   return config;
 }
 
+/** A pattern that starts with ! leaves files out. */
 export function matches(file: string, globs: string[]): boolean {
-  return globs.some((pattern) => matchesGlob(file, pattern));
+  return (
+    globs.some((pattern) => !pattern.startsWith("!") && matchesGlob(file, pattern)) &&
+    !globs.some((pattern) => pattern.startsWith("!") && matchesGlob(file, pattern.slice(1)))
+  );
 }

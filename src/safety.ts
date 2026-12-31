@@ -4,6 +4,7 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -97,6 +98,18 @@ export function readJson(root: string, file: string, maxBytes?: number): unknown
   }
 }
 
+/** Read an installed package's manifest. Links are allowed only within the project's node_modules. */
+export function installedManifest(root: string, name: string): unknown {
+  const modules = join(root, "node_modules");
+  const link = join(modules, name, "package.json");
+  if (!existsSync(link)) return null;
+  const base = realpathSync.native(modules);
+  const rel = relative(base, realpathSync.native(link));
+  if (!rel || isAbsolute(rel) || rel.split(sep)[0] === "..")
+    throw new Error(`Refusing ${name} outside this project's node_modules. Install it locally.`);
+  return readJson(base, rel.split(sep).join("/"));
+}
+
 export function createFile(root: string, file: string, content: string): void {
   const path = inside(root, file);
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
@@ -130,14 +143,17 @@ export function saveText(root: string, file: string, content: string): void {
   }
 }
 
-const sensitive =
-  /(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|npm_|sk-(?:proj-)?|AKIA)[a-zA-Z0-9_-]{16,}|\bBearer\s+\S{8,}|:\/\/[^/\s:@]+:[^/\s@]+@|(?:\b[A-Za-z]:[\\/]|\/(?:home|Users)\/)[^"'\s]+|\b(?:10\.(?:\d+\.){2}|192\.168\.\d+\.|172\.(?:1[6-9]|2\d|3[01])\.\d+\.)\d{1,3}\b)/i;
+const secret =
+  /(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?<![A-Za-z0-9])(?:gh[pousr]_|github_pat_|npm_|sk-(?:proj-)?|AKIA)[a-zA-Z0-9_-]{16,}|\bBearer\s+\S{8,}|:\/\/[^/\s:@]+:[^/\s@]+@|\b[A-Za-z]:[\\/][^"'\s]+|\b(?:10\.(?:\d+\.){2}|192\.168\.\d+\.|172\.(?:1[6-9]|2\d|3[01])\.\d+\.)\d{1,3}\b)/i;
+// Case-sensitive and anchored on the left: src/users/ and app/home/ are ordinary project paths.
+const homePath = /(?<![\w.~-])\/(?:home|Users)\/[^"'\s]+/;
+const sensitive = (text: string) => secret.test(text) || homePath.test(text);
 const sensitiveKey =
   /^(?:password|passwd|api[_-]?key|access[_-]?token|refresh[_-]?token|secret|authorization|cookie|private[_-]?key|client[_-]?secret)$/i;
 
 /** Best-effort rejection before serialization. Inputs and outputs must still be synthetic. */
 export function assertPublicData(data: unknown, depth = 0): void {
-  if (depth > 40 || (typeof data === "string" && sensitive.test(data))) {
+  if (depth > 40 || (typeof data === "string" && sensitive(data))) {
     throw new Error(
       "Input or evidence is too deep or may contain private data. Use small synthetic examples.",
     );
@@ -146,7 +162,7 @@ export function assertPublicData(data: unknown, depth = 0): void {
     for (const [key, value] of Object.entries(data)) {
       if (
         sensitiveKey.test(key) ||
-        sensitive.test(key) ||
+        sensitive(key) ||
         ["__proto__", "constructor", "prototype"].includes(key)
       ) {
         throw new Error(
@@ -162,10 +178,10 @@ export function publicMessage(error: unknown): string {
   if (
     error instanceof Error &&
     !("code" in error) &&
-    !sensitive.test(error.message) &&
+    !sensitive(error.message) &&
     error.message.length < 480
   ) {
     return error.message.replace(/\p{Cc}/gu, " ");
   }
-  return "Unable to complete the operation. Check project access, configuration and local dependencies with missedcase doctor.";
+  return "Unable to complete the operation. Check project access, configuration and local dependencies with fault doctor.";
 }

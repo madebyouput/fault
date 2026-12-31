@@ -118,7 +118,7 @@ export async function learn(root: string, config: Config, ref: string, caseId: s
   const candidate = matches[0];
   if (!candidate || matches.length !== 1)
     throw new Error(
-      "No unique typed inversion matches the parent. Choose an isolated supported fix and declare boundary only for comparisons.",
+      `No unique typed inversion matches the parent. Choose an isolated supported fix and declare boundary only for comparisons.${config.extendedOperators ? "" : ' Defaults, boolean logic and rounding also need "extendedOperators": true.'}`,
     );
   const budget = new Budget(limitsFor(config.profile, config.limits));
   const session = new Session(pair, config, budget);

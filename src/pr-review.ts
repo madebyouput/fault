@@ -78,7 +78,7 @@ function draft(r: Report) {
   return {
     commit_id: git.head.revision,
     event: "COMMENT" as const,
-    body: `MissedCase reproduced these test gaps on the proposed revision. Local evidence \`${r.id}\`. ${r.budget.partial ? "The run was partial. " : ""}Only distinct changed lines with witnessed output differences are shown (up to 10, boundary checks prioritized).${omittedNote}`,
+    body: `ouput fault_ reproduced these test gaps on the proposed revision. Local evidence \`${r.id}\`. ${r.budget.partial ? "The run was partial. " : ""}Only distinct changed lines with witnessed output differences are shown (up to 10, boundary checks prioritized).${omittedNote}`,
     comments,
   };
 }

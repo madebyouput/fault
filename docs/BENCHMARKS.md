@@ -1,6 +1,8 @@
 # ouput fault_ benchmarks
 
-These [synthetic fixtures](../benchmarks/fault/corpus.json) test regression detection and mutation ordering separately. [Trial data](../benchmarks/fault/results.json) include adverse outcomes, Git revisions, build hashes, run IDs, observations, process counts, time and peak RSS. [Earlier MissedCase studies](legacy-benchmarks.md) use different workloads and remain separate.
+These [synthetic fixtures](../benchmarks/fault/corpus.json) test regression detection and mutation ordering separately. [Trial data](https://github.com/madebyouput/fault/blob/main/benchmarks/fault/results.json) include adverse outcomes, Git revisions, build hashes, run IDs, observations, process counts, time and peak RSS. [Earlier MissedCase studies](https://github.com/madebyouput/fault/blob/main/docs/legacy-benchmarks.md) use different workloads and remain separate.
+
+For a comparison of approaches on 45 candidates, including where Fault finds less than a plain test file, read [FB-001](https://github.com/madebyouput/fault/blob/main/docs/research/benchmarks/FB-001.md). The rest of this page covers mutation ordering and an earlier comparison with MissedCase.
 
 ## Results
 
@@ -93,4 +95,4 @@ Run `node benchmarks/fault/revisit.mjs` after building. This separate [experimen
 | Incremental | 8 | 0 | 1,140 ms |
 | Adaptive and incremental | 2 | 3 | 599 ms |
 
-[Recorded observations](../benchmarks/fault/revisit.json) include the same evidence ID for all six runs. The baseline ran twice each time. The three mutants survived every trial, so the original mutation score remained **0%**. Changing the code gave zero cache hits. The initial check and intervening run cost extra work. These results measure repeated verification of one unchanged fixture on a busy Windows machine. They give no estimate of savings for new code. This follow-up used the later archive lookup implementation. The earlier comparison predates that addition.
+[Recorded observations](https://github.com/madebyouput/fault/blob/main/benchmarks/fault/revisit.json) include the same evidence ID for all six runs. The baseline ran twice each time. The three mutants survived every trial, so the original mutation score remained **0%**. Changing the code gave zero cache hits. The initial check and intervening run cost extra work. These results measure repeated verification of one unchanged fixture on a busy Windows machine. They give no estimate of savings for new code. This follow-up used the later archive lookup implementation. The earlier comparison predates that addition.

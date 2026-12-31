@@ -33,7 +33,7 @@ Save `relations.json` alongside it.
 }
 ```
 
-Run `npx missedcase metamorphic --config relations.json` in that directory. The first case reports 500 cents for the original cart and 200 cents for the reversed cart. The second passes because doubling the number of items doubles even this incorrect result. A single relation can miss a bug.
+Run `npx fault metamorphic --config relations.json` in that directory. The first case reports 500 cents for the original cart and 200 cents for the reversed cart. The second passes because doubling the number of items doubles even this incorrect result. A single relation can miss a bug.
 
 Replace the export with the following and rerun the same plan. Both cases should pass.
 

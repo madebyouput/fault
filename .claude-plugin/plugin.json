@@ -1,0 +1,11 @@
+{
+  "name": "fault",
+  "displayName": "ouput fault_",
+  "version": "0.1.0",
+  "description": "Check whether JavaScript or TypeScript tests catch a specific regression, inspect saved runs and replay them.",
+  "author": { "name": "Ouput", "url": "https://ouput.lat" },
+  "homepage": "https://github.com/madebyouput/fault#readme",
+  "repository": "https://github.com/madebyouput/fault",
+  "license": "MIT",
+  "keywords": ["testing", "mutation-testing", "regression-testing", "agent-skills"]
+}

@@ -1,8 +1,22 @@
 {
   "name": "@madebyouput/fault",
-  "version": "0.1.0-dev.0",
+  "version": "0.1.0",
   "description": "ouput fault_ | Independent verification, mutation testing and replay for human and AI-generated code.",
   "license": "MIT",
+  "mcpName": "io.github.madebyouput/fault",
+  "author": {
+    "name": "Ouput",
+    "url": "https://ouput.lat"
+  },
+  "contributors": [
+    {
+      "name": "DevModee",
+      "url": "https://github.com/DevModee/missedcase"
+    }
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/madebyouput/fault.git"
@@ -15,15 +29,20 @@
     "regression-testing",
     "mutation-testing",
     "property-based-testing",
-    "agent-skills",
-    "vitest",
-    "git",
+    "test-verification",
+    "code-review",
+    "ai-agents",
     "reward-hacking",
-    "ai-agents"
+    "agent-skills",
+    "mcp",
+    "cli",
+    "git",
+    "typescript"
   ],
   "type": "module",
   "bin": {
     "fault": "dist/cli.js",
+    "ouput-fault": "dist/cli.js",
     "missedcase": "dist/cli.js"
   },
   "files": [
@@ -31,7 +50,15 @@
     "schemas",
     "skills/missedcase",
     "examples/coupon.mjs",
+    "docs/getting-started.md",
+    "docs/FAQ.md",
+    "docs/ci.md",
+    "docs/agent-skills.md",
     "docs/cli.md",
+    "docs/mutation-testing.md",
+    "docs/project-dna.md",
+    "docs/properties.md",
+    "docs/visual.md",
     "docs/matrix.md",
     "docs/regressions.md",
     "docs/refactors.md",
@@ -53,6 +80,7 @@
     "docs/upstream-audit.md",
     "skills/fault",
     "docs/integrations.md",
+    "docs/integrations",
     "docs/ARCHITECTURE.md",
     "docs/BENCHMARKS.md",
     "docs/MEMORY.md",
@@ -72,7 +100,10 @@
     "demo": "node examples/fault.mjs",
     "test:package": "node scripts/test-package.mjs",
     "verify": "npm run lint && npm run typecheck && npm run build && npm test",
-    "demo:upstream": "node examples/coupon.mjs"
+    "demo:upstream": "node examples/coupon.mjs",
+    "docs:check": "node scripts/check-links.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "prepublishOnly": "npm run release:check && npm run verify && npm run test:package"
   },
   "dependencies": {
     "fast-check": "5.0.1",

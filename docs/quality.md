@@ -1,6 +1,6 @@
 # Test quality by file (experimental)
 
-Run `missedcase quality` from a trusted Git root with a [configuration](configuration.md). Use `missedcase quality --base origin/main --json` to focus on changed files, or `missedcase quality --worktree --diff` for uncommitted changes since HEAD.
+Run `fault quality` from a trusted Git root with a [configuration](configuration.md). Use `fault quality --base origin/main --json` to focus on changed files, or `fault quality --worktree --diff` for uncommitted changes since HEAD.
 
 The command takes one snapshot and runs the configured checks, [mock audit](mock-audit.md) and eligible [refactor checks](refactors.md). With a base, it generates small rewrites on changed lines of the candidate. Use standalone `refactors --base REF` to substitute an actual module from another revision.
 

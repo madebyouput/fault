@@ -54,7 +54,7 @@ export default class SuiteReporter implements Reporter {
     // afterEach throws, even if its assertion appears on the test result.
     if (this.activeHooks || errors.length || reason === "interrupted") summary.errors++;
     for (const file of modules) {
-      summary.files.push(file.moduleId);
+      if (file.children.size) summary.files.push(file.moduleId);
       if (file.errors().length || !file.children.size) summary.errors++;
       for (const suite of file.children.allSuites()) {
         if (suite.errors().length) summary.errors++;
