@@ -1,17 +1,19 @@
 import { spawn, spawnSync } from "node:child_process";
 import {
+  cpSync,
   existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, isAbsolute, join, relative, sep } from "node:path";
+import { delimiter, dirname, isAbsolute, join, matchesGlob, relative, sep } from "node:path";
 import type { Budget } from "./budget.js";
 import type { Snapshot } from "./git.js";
 import { inside, portable } from "./safety.js";
@@ -51,56 +53,229 @@ function release(folder: string) {
   if (!copies.size) for (const signal of Object.keys(signals)) process.off(signal, interrupt);
 }
 
-/**
- * Share installed packages with a copy. Workspace links lead back to the checkout, so they are
- * pointed at the copied revision instead. Otherwise the suite would test uncommitted files.
- */
-function shareModules(root: string, cwd: string, folder = "") {
-  const source = join(root, folder, "node_modules");
-  const target = join(cwd, folder, "node_modules");
-  const installed: string[] = [];
-  const workspaces = new Map<string, string>();
-  for (const entry of readdirSync(source, { withFileTypes: true })) {
-    const names = entry.name.startsWith("@")
-      ? readdirSync(join(source, entry.name), { withFileTypes: true }).map((e) => ({
-          name: join(entry.name, e.name),
-          link: e.isSymbolicLink(),
-          folder: e.isDirectory(),
+/** `name` or `@scope/name`, and nothing deeper. */
+const installedName = /^(?:@[^\\/]+[\\/])?[^@.\\/][^\\/]*$/;
+
+/** Installed names in one node_modules folder, including scoped ones. */
+function installed(folder: string) {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+    entry.name.startsWith("@")
+      ? readdirSync(join(folder, entry.name), { withFileTypes: true }).map((item) => ({
+          name: join(entry.name, item.name),
+          usable: item.isDirectory() || item.isSymbolicLink(),
         }))
-      : [{ name: entry.name, link: entry.isSymbolicLink(), folder: entry.isDirectory() }];
-    for (const item of names) {
-      if (item.link) {
-        const path = join(source, item.name);
-        if (!existsSync(path)) continue;
-        const local = relative(root, realpathSync.native(path));
-        const parts = local.split(sep);
-        if (!isAbsolute(local) && parts[0] !== ".." && !parts.includes("node_modules")) {
-          workspaces.set(item.name, local);
-          continue;
-        }
-      }
-      if (item.link || item.folder) installed.push(item.name);
+      : [{ name: entry.name, usable: entry.isDirectory() || entry.isSymbolicLink() }],
+  );
+}
+
+const direct = (folder: string) =>
+  installed(folder)
+    .filter(({ name, usable }) => usable && existsSync(join(folder, name)))
+    .map(({ name }) => ({ folder, name }));
+
+type Manifest = Record<string, unknown>;
+function manifest(text: string | undefined): Manifest {
+  try {
+    const value = JSON.parse(text ?? "{}");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+const requirements = (data: Manifest) =>
+  ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"].flatMap((key) =>
+    Object.entries((data[key] as Record<string, string>) ?? {}),
+  );
+
+/** The folder that holds a package's own dependencies: its parent node_modules in linked stores. */
+function container(real: string) {
+  const parts = real.split(sep);
+  const at = parts.lastIndexOf("node_modules");
+  return at < 0 ? undefined : parts.slice(0, at + 1).join(sep);
+}
+
+type Graph = { needs: Map<string, Set<string>>; links: { folder: string; name: string }[] };
+const graphs = new Map<string, Graph>();
+/** Installed packages and what each may import, by name. Read once per project and process. */
+function graph(folders: string[]): Graph {
+  const key = folders.join("\0");
+  const known = graphs.get(key);
+  if (known) return known;
+  const needs = new Map<string, Set<string>>();
+  const links: Graph["links"] = [];
+  const seen = new Set<string>();
+  const queue = [...folders];
+  for (let folder = queue.pop(); folder; folder = queue.pop()) {
+    if (seen.has(folder) || !existsSync(folder)) continue;
+    seen.add(folder);
+    for (const { name, usable } of installed(folder)) {
+      const path = join(folder, name);
+      if (!usable || name.startsWith(".") || !existsSync(path)) continue;
+      const real = realpathSync.native(path);
+      links.push({ folder, name });
+      if (seen.has(real)) continue;
+      seen.add(real);
+      const file = join(real, "package.json");
+      const data = manifest(existsSync(file) ? readFileSync(file, "utf8") : undefined);
+      const names = needs.get(name) ?? new Set();
+      for (const [dependency] of requirements({ ...data, devDependencies: {} }))
+        names.add(join(dependency));
+      needs.set(name, names);
+      queue.push(join(real, "node_modules"), join(dirname(real), "node_modules"));
+      const parent = container(real);
+      if (parent) queue.push(parent);
     }
   }
-  if (!workspaces.size) {
-    symlinkSync(source, target, "junction");
+  graphs.set(key, { needs, links });
+  return { needs, links };
+}
+
+/**
+ * Share installed packages with a copy. Packages that live in the repository must come from the
+ * copied revision, not from the checkout. That covers workspace links, folders that the package
+ * manager copied when it installed them, and installed packages that import either of those.
+ */
+function shareModules(root: string, cwd: string, files: ReadonlyMap<string, unknown>) {
+  const folders = existsSync(join(root, "node_modules")) ? ["."] : [];
+  const manifests = new Map<string, Manifest>();
+  for (const [file, bytes] of files) {
+    if (file !== "package.json" && !file.endsWith("/package.json")) continue;
+    const local = dirname(file);
+    manifests.set(local, manifest(String(bytes)));
+    if (local !== "." && existsSync(join(root, local, "node_modules"))) folders.push(local);
+  }
+  const { workspaces } = (manifests.get(".") ?? {}) as { workspaces?: unknown };
+  const globs = (
+    Array.isArray(workspaces) ? workspaces : ((workspaces as Manifest)?.packages ?? [])
+  ) as unknown[];
+  // Members whose dependencies the package manager can place in the root node_modules.
+  const members = [...manifests.keys()].filter((local) =>
+    globs.some((glob) => matchesGlob(local, String(glob).replace(/^\.\/|\/$/g, ""))),
+  );
+  const named = new Map<string, string>();
+  for (const [local, { name }] of manifests)
+    if (typeof name === "string") named.set(join(name), local);
+
+  /** Repository folders that these manifests ask for, by dependency name. */
+  function declared(owners: string[]) {
+    const result = new Map<string, string>();
+    for (const local of owners)
+      for (const [name, value] of requirements(manifests.get(local) ?? {})) {
+        const spec = String(value);
+        const path = /^(?:file|link|portal):(.+)$/.exec(spec)?.[1];
+        // Its folder comes from the package name. Without one, this revision lacks the package.
+        if (spec.startsWith("workspace:"))
+          result.set(join(name), named.get(join(name)) ?? join(".missedcase-missing", name));
+        if (!path || /\.(?:tgz|tar|tar\.gz)$/i.test(path) || isAbsolute(path)) continue;
+        const target = join(local, path);
+        if (target.split(sep)[0] !== "..") result.set(join(name), target);
+      }
+    return result;
+  }
+  const own = new Map(
+    folders.map((folder) => [
+      join(root, folder, "node_modules"),
+      declared(folder === "." ? [...members, "."] : [folder]),
+    ]),
+  );
+  const anywhere = declared([...members, ...folders, "."]);
+
+  /** The repository folder behind an installed package, or undefined for a third-party one. */
+  function origin(folder: string, name: string) {
+    const real = realpathSync.native(join(folder, name));
+    const local = relative(root, real);
+    const outside = isAbsolute(local) || local.split(sep)[0] === "..";
+    if (!outside && !local.split(sep).includes("node_modules")) return local || ".";
+    // pnpm copies `file:` and injected workspace packages into a store entry named after the path.
+    if (/[\\/][^\\/]+@file\+[^\\/]+[\\/]node_modules[\\/]/.test(real))
+      return anywhere.get(name) ?? named.get(name);
+    return own.get(folder)?.get(name);
+  }
+
+  const near = [...own.keys()].flatMap((folder) => direct(folder));
+  // A project without folder dependencies has nothing to redirect, so skip reading every package.
+  const { needs, links }: Graph =
+    anywhere.size || near.some(({ folder, name }) => origin(folder, name))
+      ? graph([...own.keys()])
+      : { needs: new Map(), links: near };
+  const locals = new Set<string>();
+  for (const { folder, name } of links) if (origin(folder, name)) locals.add(name);
+  if (!locals.size) {
+    for (const folder of folders)
+      symlinkSync(
+        join(root, folder, "node_modules"),
+        join(cwd, folder, "node_modules"),
+        "junction",
+      );
     return;
   }
-  const link = (from: string, name: string) => {
-    mkdirSync(dirname(join(target, name)), { recursive: true, mode: 0o700 });
-    symlinkSync(from, join(target, name), "junction");
-  };
-  for (const name of installed) link(join(source, name), name);
-  for (const [name, local] of workspaces) {
-    // A package that this revision lacks stays missing. Its import must fail.
-    if (!existsSync(join(cwd, local))) continue;
-    link(join(cwd, local), name);
-    if (
-      existsSync(join(root, local, "node_modules")) &&
-      !existsSync(join(cwd, local, "node_modules"))
-    )
-      shareModules(root, cwd, local);
+  const reaching = new Set<string>();
+  for (let size = -1; size !== reaching.size; ) {
+    size = reaching.size;
+    for (const [name, names] of needs)
+      if ([...names].some((item) => locals.has(item) || reaching.has(item))) reaching.add(name);
   }
+
+  const store = join(cwd, "node_modules", ".missedcase-store");
+  const stored = new Map<string, string>();
+  const link = (from: string, to: string) => {
+    mkdirSync(dirname(to), { recursive: true, mode: 0o700 });
+    symlinkSync(from, to, "junction");
+  };
+  const copy = (from: string, to: string) =>
+    cpSync(from, to, {
+      recursive: true,
+      dereference: true,
+      filter: (path) => path === from || !relative(from, path).split(sep).includes("node_modules"),
+    });
+  /** Rebuild a linked store entry, so the package resolves its imports inside the copy. */
+  function rebuild(real: string) {
+    const parent = container(real);
+    const name = parent ? relative(parent, real) : "";
+    // Some stores keep the package beside its node_modules folder instead of inside it.
+    const beside = !installedName.test(name);
+    const from = beside ? join(dirname(real), "node_modules") : (parent ?? "");
+    const known = stored.get(real) ?? stored.get(from);
+    if (known) return beside ? known : join(known, name);
+    const target = join(store, String(stored.size), "node_modules");
+    if (beside) {
+      const place = join(dirname(target), "package");
+      stored.set(real, place);
+      copy(real, place);
+      if (existsSync(from)) mirror(from, target);
+      return place;
+    }
+    stored.set(from, target);
+    mirror(from, target);
+    return join(target, name);
+  }
+  function mirror(source: string, target: string) {
+    for (const { name, usable } of installed(source)) {
+      const path = join(source, name);
+      const to = join(target, name);
+      if (!usable || !existsSync(path)) continue;
+      if (name.startsWith(".")) {
+        link(path, to);
+        continue;
+      }
+      const local = origin(source, name);
+      if (local) {
+        // A package that this revision lacks stays missing. Its import must fail.
+        if (existsSync(join(cwd, local))) link(join(cwd, local), to);
+      } else if (!reaching.has(name)) link(path, to);
+      else if (lstatSync(path).isSymbolicLink()) link(rebuild(realpathSync.native(path)), to);
+      else {
+        copy(path, to);
+        const nested = join(path, "node_modules");
+        if (existsSync(nested)) mirror(nested, join(to, "node_modules"));
+      }
+    }
+  }
+  for (const folder of folders)
+    mirror(join(root, folder, "node_modules"), join(cwd, folder, "node_modules"));
+  // Packages in pnpm's store can also import what it hoists there.
+  const hoisted = join(root, "node_modules", ".pnpm", "node_modules");
+  if (stored.size && existsSync(hoisted)) mirror(hoisted, join(store, "node_modules"));
 }
 
 export async function withCopy<T>(
@@ -132,11 +307,11 @@ export async function withCopy<T>(
       }
       writeFileSync(file, content, { flag: "wx", mode: 0o600 });
     }
-    const depsPath = join(root, "node_modules");
-    if (deps === "local" && existsSync(depsPath)) {
-      if (!lstatSync(depsPath).isDirectory())
+    if (deps === "local") {
+      const depsPath = join(root, "node_modules");
+      if (existsSync(depsPath) && !lstatSync(depsPath).isDirectory())
         throw new Error("Use a regular local node_modules directory or set dependencies to none.");
-      shareModules(realpathSync.native(root), cwd);
+      shareModules(realpathSync.native(root), cwd, snapshot.files);
     }
     return await action(cwd);
   } finally {
