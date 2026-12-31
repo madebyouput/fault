@@ -12,7 +12,7 @@ The [successful run](https://github.com/madebyouput/fault/actions/runs/528185498
 
 ## Add a check to a trusted repository
 
-Install a reviewed local archive of `@madebyouput/fault` as a dev dependency, commit a reproducible lockfile and configure the [baseline and cases](configuration.md). Make the archive available at the recorded path in CI. The action runs the installed CLI, falling back to a local `missedcase` package only when the scoped package is absent. In the fork itself use `npm run build` and `uses: ./`. For another repository, replace `REVIEWED_COMMIT_SHA` below with the full commit ID of the reviewed fork. The action performs no install or build.
+Install `@madebyouput/fault` as a dev dependency, commit the lockfile and configure the [baseline and cases](configuration.md). The action runs the installed CLI, falling back to a local `missedcase` package only when the scoped package is absent. In the fork itself use `npm run build` and `uses: ./`. For another repository, replace `REVIEWED_COMMIT_SHA` below with the full commit ID of the reviewed fork. The action performs no install or build.
 
 ```yaml
 name: Regression evidence

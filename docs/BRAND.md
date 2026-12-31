@@ -37,3 +37,7 @@ The lettering uses the original ouput paths and the 12° forward slant. The `a` 
 Use Manrope for supporting text. The banners include the outlines of “Passing tests is not proof.” at weight 650. Keep the logo itself as vector artwork.
 
 The HTML report embeds [the horizontal SVG](../brand/horizontal.svg) in [the reporter](../src/reporters.ts) so it works offline. Keep the two copies in sync when updating the artwork. The report uses locally available Manrope or the system typeface and prints the logo in Ultramar.
+
+## Terminal captures
+
+The images in [brand/captures](../brand/captures) come from real runs. `npm run build && node scripts/capture.mjs demo regression` runs the commands in temporary repositories, records their output and draws it with the palette above. Timings and run IDs change on each run. Generate a new capture when the output changes. Do not edit the text of an image by hand.

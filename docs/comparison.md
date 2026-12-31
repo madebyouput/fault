@@ -1,3 +1,5 @@
+> Reviewed on 2026-12-19 under the MissedCase name. The [2026-12-31 analysis](research/competitors/README.md) covers newer tools and where Fault is weaker.
+
 # Which tool answers your question?
 
 A passing suite, a killed mutant and a test that reproduces a past bug are three different observations. For broad mutation analysis, start with StrykerJS. For a quick comparison of a changed test command across two commits, consider TestDelta. The question behind this project is narrower. Did **this assertion** expose **this behavior** before a fix, and can another checkout repeat the observation?

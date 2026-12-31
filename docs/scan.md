@@ -3,10 +3,10 @@
 Use a build containing these commands. From a trusted Git root with installed dependencies, run:
 
 ```sh
-missedcase scan
-missedcase scan --worktree --profile quick
-missedcase scan --base main --ci
-missedcase replay MC-RUNID --scan
+fault scan
+fault scan --worktree --profile quick
+fault scan --base main --ci
+fault replay MC-RUNID --scan
 ```
 
 Replace MC-RUNID with the printed identifier. No configuration file is created. The default comparison is HEAD against its first parent. With no parent the whole selected suite and source are eligible. Use --worktree for local edits. The default runner comes from dependencies or devDependencies in the local package.json, in order of preference Vitest, Jest, then node:test. Explicit suite settings win. Install the runner locally before starting.
@@ -19,8 +19,8 @@ The composite Action accepts `scan: 'true'` with a locally installed scan-capabl
 
 ## Local integrations
 
-Use `missedcase report --format html` for a standalone report with expandable observations and a filter for detected variants. No scripts or remote assets are needed.
+Use `fault report --format html` for a standalone report with expandable observations and a filter for detected variants. No scripts or remote assets are needed.
 
-Start `missedcase mcp` in the project root as a stdio server. For example, configure a client to launch node with absolute arguments pointing to the installed dist/cli.js and then mcp. Use a trusted executable and set the working directory to the Git root. The server negotiates protocol 2025-06-18 and exposes only missedcase_report with an optional id. It reads validated reports and returns verdicts and up to 50 non-detected locations. It cannot run tests. File paths and case IDs may reach the client or its provider. Review them before connecting.
+Start `fault mcp` in the project root as a stdio server. For example, configure a client to launch node with absolute arguments pointing to the installed dist/cli.js and then mcp. Use a trusted executable and set the working directory to the Git root. The server negotiates protocol 2025-06-18 and exposes only missedcase_report with an optional id. It reads validated reports and returns verdicts and up to 50 non-detected locations. It cannot run tests. File paths and case IDs may reach the client or its provider. Review them before connecting.
 
-The optional VS Code integration is in [integrations/vscode](https://github.com/DevModee/missedcase/tree/main/integrations/vscode). Build separately from the same source revision.
+The optional VS Code integration is in [integrations/vscode](../integrations/vscode/README.md). Build separately from the same source revision.

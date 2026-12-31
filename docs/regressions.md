@@ -3,10 +3,10 @@
 In a trusted Git repository, configure a baseline suite, fetch the reference branch and run:
 
 ```sh
-missedcase regressions --base main
+fault regressions --base main
 ```
 
-MissedCase resolves the merge base of main and HEAD. It runs the selected suite from each revision against its own code, first without mutations, then with synthetic edits. Only committed files participate. Use a reviewed configuration for both revisions. Changes to the configuration itself are not compared. Use file-based test runners to observe changes to tests. Probe inputs come from the shared configuration.
+Fault resolves the merge base of main and HEAD. It runs the selected suite from each revision against its own code, first without mutations, then with synthetic edits. Only committed files participate. Use a reviewed configuration for both revisions. Changes to the configuration itself are not compared. Use file-based test runners to observe changes to tests. Probe inputs come from the shared configuration.
 
 The JSON output includes both revisions, suite fingerprints, execution budgets and mutation locations. A loss means the previous suite consistently caught an edit and the current suite consistently missed that same edit. Other dependencies may also have changed, so inspect the cause before blaming a test. Existing survivors and gains do not offset losses. The command does not enforce absolute score thresholds or add extra cases to the baseline.
 

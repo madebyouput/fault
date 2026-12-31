@@ -3,8 +3,8 @@
 Start with a passing baseline and keep the new case outside that suite. In the [coupon example](configuration.md), changing `<=` to `<` leaves hours 17 and 19 unchanged. The extra case at 18 distinguishes the outputs. The report counts this as a survivor of the original suite with `detectedBy` set to `C1`.
 
 ```sh
-missedcase check --diff --profile standard
-missedcase report --format json
+fault check --diff --profile standard
+fault report --format json
 ```
 
 ## Scope and execution

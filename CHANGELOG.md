@@ -1,16 +1,36 @@
 # Changelog
 
-## ouput fault_ · Unreleased
+Fault follows [semantic versioning](https://semver.org). During 0.x a minor release can contain breaking changes, always listed here. The [compatibility policy](docs/cli.md#compatibility) names the interfaces that stay stable.
 
-- Fork MissedCase 1.3.1 with its original MIT license and legacy CLI alias. Add independent evaluation, an optional reference control and a reproducible coupon demo.
-- Generate held-out examples from decision tables without candidate source. Save reviewer-only replay receipts on request.
-- Add public run explanations, comparisons and advisory syntax checks.
-- Add opt-in static review for Blood tests and Rattle contracts and Bazel rules.
-- Flag Blood tests that reuse a seed for non-coprime ranges and suggest a way to exercise every pair.
-- Flag discarded Blood `verify` proofs, runtime skips and removed checks. Give every audit finding a `fix` instruction for the agent in charge.
-- Add dependency-aware learning, human dispositions and opt-in reuse of archived public probe evidence.
-- Include the Fault agent skill, bounded MCP responses and the scoped CLI in VS Code and GitHub Actions. Full CI artifact uploads now require explicit opt-in.
-- Add the Ouput asset family, branded HTML reports and a reproducible benchmark with upstream comparison.
+## ouput fault_ 0.1.0
+
+First public release. A fork of [MissedCase 1.3.1](https://github.com/DevModee/missedcase/tree/a79cdb9ea2960328ea7c18ac0585e5f5e3d9a6f4) by DevModee, with its MIT license, commands, run IDs and version 1 schemas preserved.
+
+### Added
+
+- `fault evaluate` compares visible and held-out examples on one commit. An optional known-good control checks the answer key first.
+- `fault design` generates held-out examples from a decision table without reading the implementation. `--record` keeps a private receipt that `fault replay --record` can repeat.
+- `fault demo` runs the whole idea offline in a temporary repository.
+- `fault audit` reports signs of weakened tests with a `fix` instruction per finding: removed, skipped or conditional tests, looser matchers, answers memorized from the tests, edited test commands, lower coverage thresholds and dropped cases. `--language blood` and `--language rattle` are experimental.
+- `fault explain`, `fault compare`, `fault learn`, `--adaptive` ordering and human review labels. Learning changes the order of checks and never a verdict.
+- An agent skill, plugin manifests, bounded read-only MCP responses, a GitHub Action and a VS Code extension.
+- A reproducible [benchmark](docs/BENCHMARKS.md) that includes the cases Fault misses.
+
+### Changed from MissedCase
+
+- Full CI artifact uploads are off by default.
+- Messages use the Fault name. File names, identifiers and schemas do not change.
+- The binaries are `fault`, `ouput-fault` and `missedcase`.
+
+### Fixed
+
+- Paths such as `src/users/` or `app/home/` no longer trigger the private data filter.
+- On Windows, a `git.exe` inside the checked repository can no longer run in place of Git.
+- Vitest and Jest projects installed with pnpm or npm's linked strategy work, and so do property checks there.
+- `node:test` files under bracketed directories such as `app/[id]/` are found.
+- Interrupting a check stops its test processes and removes its temporary copies. A process left behind by a test no longer discards the result.
+- A hook lock left by a killed process expires after ten minutes.
+- The GitHub Action prints the verifier's own error message.
 
 # MissedCase history
 
@@ -47,7 +67,7 @@ Discovery, test generation, Project DNA and editor integrations are experimental
 
 ## 1.0.0
 
-- Define the [1.x compatibility policy](docs/cli.md#compatibility-in-1x) for core CLI options, exit codes, configuration and JSON reports. The published v1 schemas are unchanged.
+- Define the [1.x compatibility policy](docs/cli.md#compatibility) for core CLI options, exit codes, configuration and JSON reports. The published v1 schemas are unchanged.
 - Reject saved verdicts that contradict the observations or budget. Keep the original tool version for replay.
 - Keep passive hook failures nonblocking with global options before the command.
 - Test installation from the packed archive on Node 24 and 26 across Linux, macOS and Windows. Run the synthetic benchmark on Linux.

@@ -5,8 +5,8 @@ Project DNA asks which previously confirmed edit to try first. Regression memory
 ## Find and confirm a correction
 
 ```sh
-missedcase history --head HEAD --limit 100 --json
-missedcase history --learn HEAD --case C1
+fault history --head HEAD --limit 100 --json
+fault history --learn HEAD --case C1
 ```
 
 Use the second command only when HEAD is the historical fix for `C1`. Otherwise supply its commit ID. The history scan associates source paths with tests and contracts changed in the same non-merge commits. Words such as *fix* and *regression* produce unverified clues. Co-occurrence alone cannot establish causality.
@@ -45,8 +45,8 @@ Binary operands must agree on a recognized primitive type. Comparisons accept nu
 ## Compare strategies on a later change
 
 ```sh
-missedcase check --diff --strategy generic --max-mutants 3
-missedcase check --diff --strategy history --max-mutants 3
+fault check --diff --strategy generic --max-mutants 3
+fault check --diff --strategy history --max-mutants 3
 ```
 
 Keep the revisions, configuration, dependencies and limits fixed. Save both run IDs. Compare selected variants, added detections, elapsed time and unfinished work. A small cap can produce a partial run.
@@ -60,10 +60,10 @@ The [chronological pilot](../benchmarks/dna/protocol.md) shows how a verified lo
 A primary `check` stores a card only for a `verified-fix` between committed revisions. Repeated identical evidence is deduplicated. Replay, working snapshots and mutation results cannot create cards.
 
 ```sh
-missedcase memory
-missedcase memory export
+fault memory
+fault memory export
 ```
 
-Use `missedcase memory forget REG-ID` with the complete ID to delete one card. The export contains evidence references and contract details. Treat it as private. Deleting a card leaves runs and DNA records intact. A future check can establish the same evidence again.
+Use `fault memory forget REG-ID` with the complete ID to delete one card. The export contains evidence references and contract details. Treat it as private. Deleting a card leaves runs and DNA records intact. A future check can establish the same evidence again.
 
 When the module changes and a recorded fix is already in the base history, a matching case, contract signature, test digest and specification digest move that case earlier. Stale matches appear as `review-required`. The CLI executes only cases in the active configuration. Review changed dependencies and helpers separately.

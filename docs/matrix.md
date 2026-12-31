@@ -1,6 +1,6 @@
 # Check a decision table without Git
 
-Use `missedcase matrix --config matrix.json` from a trusted project directory. Write the rule before inspecting the function. For example, members qualify for free shipping from 50 units unless they select express delivery.
+Use `fault matrix --config matrix.json` from a trusted project directory. Write the rule before inspecting the function. For example, members qualify for free shipping from 50 units unless they select express delivery.
 
 Save this example as `matrix.json`.
 
