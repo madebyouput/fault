@@ -23,4 +23,4 @@ Use `fault report --format html` for a standalone report with expandable observa
 
 Start `fault mcp` in the project root as a stdio server. For example, configure a client to launch node with absolute arguments pointing to the installed dist/cli.js and then mcp. Use a trusted executable and set the working directory to the Git root. The server negotiates protocol 2025-06-18 and exposes only missedcase_report with an optional id. It reads validated reports and returns verdicts and up to 50 non-detected locations. It cannot run tests. File paths and case IDs may reach the client or its provider. Review them before connecting.
 
-The optional VS Code integration is in [integrations/vscode](../integrations/vscode/README.md). Build separately from the same source revision.
+The optional VS Code integration is in [integrations/vscode](https://github.com/madebyouput/fault/blob/main/integrations/vscode/README.md). Build separately from the same source revision.

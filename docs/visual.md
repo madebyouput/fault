@@ -1,6 +1,6 @@
 # Check a local UI with Playwright
 
-The [booking fixture](../examples/visual.html) accepts one reservation for a double click. Fault checks the visible counter, stresses the layout at two widths and saves cropped images for inspection. The visual command is opt-in. An ordinary `check` never opens a browser.
+The [booking fixture](https://github.com/madebyouput/fault/blob/main/examples/visual.html) accepts one reservation for a double click. Fault checks the visible counter, stresses the layout at two widths and saves cropped images for inspection. The visual command is opt-in. An ordinary `check` never opens a browser.
 
 ## Try the example
 

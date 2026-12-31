@@ -77,9 +77,9 @@ The design takes cues from [Jest path-specific coverage thresholds](https://jest
 
 ## Execution settings
 
-`base` names a Git reference. `include` defaults to JS, TS and their module and JSX variants. `exclude` defaults to an empty list. Both filter mutation and history sources. They do not shrink Git snapshots or select tests. `strategy` defaults to `generic`. Choose `history` to prioritize compatible learned inversions. `minScore` is optional, from 0 through 100.
+`base` names a Git reference. `include` defaults to JS, TS and their module and JSX variants. `exclude` defaults to an empty list. Both filter mutation and history sources. They do not shrink Git snapshots or select tests. A test file listed in `exclude` is not reported as missing from `suite.files`. `strategy` defaults to `generic`. Choose `history` to prioritize compatible learned inversions. `minScore` is optional, from 0 through 100.
 
-`dependencies` defaults to `local`, sharing the installed root `node_modules` with temporary copies. Workspace packages come from the checked revision. Use `none` for self-contained exports. Vitest requires `local`. The default seed is 42. Set `clock` to a UTC instant such as `"2026-01-01T18:00:00Z"` to fix the export worker's current Date. Test runners manage their own clocks.
+`dependencies` defaults to `local`, sharing the installed root `node_modules` with temporary copies. Workspace packages and `file:` folders come from the checked revision. Use `none` for self-contained exports. Vitest requires `local`. The default seed is 42. Set `clock` to a UTC instant such as `"2026-01-01T18:00:00Z"` to fix the export worker's current Date. Test runners manage their own clocks.
 
 ## Budgets
 

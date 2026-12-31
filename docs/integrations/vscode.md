@@ -1,6 +1,6 @@
 # VS Code extension
 
-The [extension](../../integrations/vscode/README.md) is a thin client of the CLI installed in the open folder. Its README covers commands and settings. This page records how it is built and checked.
+The [extension](https://github.com/madebyouput/fault/blob/main/integrations/vscode/README.md) is a thin client of the CLI installed in the open folder. Its README covers commands and settings. This page records how it is built and checked.
 
 ## Design
 

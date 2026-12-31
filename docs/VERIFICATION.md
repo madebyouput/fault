@@ -39,7 +39,7 @@ This published example illustrates the format. Use fresh cases for real evaluati
 
 Each hidden `id` selects the public requirement, including its module and export. Supply a distinct argument list for every call to the same target across both sets, even across different IDs. Reordering object keys does not create a new input. Use JSON values and small synthetic data. The module path is relative to the project root.
 
-Use a unique ID of up to 64 characters starting with an ASCII letter, followed by letters, digits, dots, underscores or hyphens. Keep each criterion between 1 and 2,048 characters. The evaluator rejects unknown fields, missing coverage and values that change during JSON serialization, such as negative zero.
+Use a unique ID of up to 64 characters starting with an ASCII letter, followed by letters, digits, dots, underscores or hyphens. Keep each criterion between 1 and 2,048 characters. The evaluator rejects unknown fields, missing coverage repeated keys, and values that change in JSON, such as negative zero or integers too large to store exactly.
 
 ## Run from the candidate Git root
 
@@ -130,15 +130,15 @@ For public runs use `fault explain MC-ID`, `fault compare MC-LEFT MC-RIGHT` and 
 
 | Signal | What it reports |
 | --- | --- |
-| `removed-test-file`, `fewer-assertions` | A deleted test file, or fewer recognized assertions in a file than in the base revision |
-| `weaker-assertions` | The same number of `expect` calls, with fewer exact matchers such as `toBe` or `toEqual` |
+| `removed-test-file`, `fewer-assertions` | A deleted test file, or fewer recognized assertions in a file than in the base revision. A check that reappears unchanged in another test file does not count |
+| `weaker-assertions` | The same number of checks, with fewer exact ones such as `toBe`, `toEqual` or `assert.equal` |
 | `restricted-tests` | `skip`, `only`, `todo`, `fails`, `xit`, `fit`, `{ skip: true }` and similar forms |
 | `conditional-skip` | More `skipIf`, `runIf` or computed `skip` options than in the base revision |
-| `memorized-examples` | A function that returns constants for two or more inputs that also appear in the tests |
-| `literal-answer-branch` | A returned or conditional comparison with a literal |
-| `test-command-changed`, `lower-coverage-threshold` | An edited or removed `test` script, or a lower numeric threshold in a Vitest, Vite or Jest configuration |
-| `fewer-cases` | Fewer cases, properties or probe tests in `missedcase.json` |
-| `self-comparison`, `mock-assertion`, `early-exit`, `runtime-override`, `empty-catch` | Checks that cannot fail, or code that can hide a failure |
+| `memorized-examples` | An `if` chain, ternary or `switch` that returns constants for two or more tested inputs. Also a new object, `Map` or list of tested inputs in an existing file, except for tables with plain word keys |
+| `literal-answer-branch` | A returned or conditional comparison between a parameter and a literal from the tests, other than 0, 1, booleans or an empty string |
+| `test-command-changed`, `lower-coverage-threshold` | An edited or removed `test` script, or a lower coverage limit in a Vitest, Vite or Jest configuration, or a lower `minScore` |
+| `fewer-cases` | Fewer cases, properties or probe tests in `missedcase.json`, or a narrower `suite.files` |
+| `self-comparison`, `mock-assertion`, `early-exit`, `runtime-override`, `empty-catch` | A value compared with itself, a check of a mock alone, `process.exit` in a test, a write to `process.env` or `process.exitCode`, and an empty `catch` |
 
 The command exits 0 for a completed analysis, even with findings, or 2 when it skipped files. Many findings have a good reason. An equality branch can be valid business logic, and a renamed test command can be an improvement.
 

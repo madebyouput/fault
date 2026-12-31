@@ -115,4 +115,4 @@ Checked on 2026-12-31 on Windows with the official TypeScript clients: `@modelco
 
 ## CI and editor
 
-The [GitHub action](ci.md) runs the installed CLI, writes the job summary and exposes `run-id` and `exit-code`. Set `enforce: 'true'` to fail on codes 1 and 2. Full artifacts require explicit opt-in. The [VS Code extension](../integrations/vscode/README.md) runs checks and replays after you confirm, and shows survivors in the Problems panel. It starts nothing on its own, stays off in untrusted workspaces and skips stale locations.
+The [GitHub action](ci.md) runs the installed CLI, writes the job summary and exposes `run-id` and `exit-code`. Set `enforce: 'true'` to fail on codes 1 and 2. Full artifacts require explicit opt-in. The [VS Code extension](https://github.com/madebyouput/fault/blob/main/integrations/vscode/README.md) runs checks and replays after you confirm, and shows survivors in the Problems panel. It starts nothing on its own, stays off in untrusted workspaces and skips stale locations.

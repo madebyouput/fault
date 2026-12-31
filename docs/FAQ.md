@@ -16,10 +16,13 @@ In a `verification-gap` the visible examples passed and an independent one faile
 The check could not finish reliably. Common causes are a control that failed, an import that did not load, a timeout or two runs that disagreed. Fault does not turn missing evidence into a pass.
 
 **Everything passed. Why is the exit code 2?**
-Some work did not finish, so Fault does not call the check complete. The `Partial` line says what is missing. The usual cause is a file with more mutations than the default limit of 12. Check only your change with `--diff`, or raise `--max-mutants`.
+Some work did not finish, so Fault does not call the check complete. The `Partial` line says what is missing. A common cause is a file with more mutations than the default limit of 12. Check only your change with `--diff`, or raise `--max-mutants`.
 
-**`fault init` works, but `fault check` says there is nothing to compare.**
-The repository needs at least one commit. `--diff` also needs a parent or a `--base`. Run `fault doctor`.
+**Fault says that tests are outside `suite.files`.**
+Those files register tests that Fault would not run, so it reports them instead of passing without them. Add them to `suite.files`. If they belong to another runner, add them to `exclude`.
+
+**What does `--diff` compare with?**
+The commit's parent, or the common ancestor with `--base`. A repository's first commit has no parent, so the check covers every file.
 
 **Does it work with TypeScript?**
 `check` supports TypeScript through your runner, and direct calls work for files Node can load with type stripping. `evaluate` needs a module that Node can import directly.
