@@ -32,6 +32,12 @@ export const testGlobs = [
   "**/*.{test,spec}.{js,ts,mjs,mts,cjs,cts,jsx,tsx}",
   "**/{test,tests}/**/test-*.{js,mjs,cjs,ts}",
 ];
+/** Names that each runner finds on its own but Fault's shared patterns leave out. */
+const runnerGlobs = {
+  node: ["**/*{-,_}test.{js,mjs,cjs,ts,mts,cts}"],
+  jest: ["**/__tests__/**/*.{js,ts,mjs,mts,cjs,cts,jsx,tsx}"],
+  vitest: [],
+};
 export const suiteSchema = z.discriminatedUnion("runner", [
   z.strictObject({
     runner: z.enum(["node", "vitest", "jest"]),
@@ -180,9 +186,10 @@ export function init(root: string, file = configFile) {
   if (!projectFile(file) || !file.endsWith(".json") || file === "package.json")
     throw new Error("Choose a project JSON path such as missedcase.json.");
   requireRoot(root);
+  const runner = detectRunner(root);
   const config = {
     version: 1,
-    suite: { runner: detectRunner(root), files: testGlobs },
+    suite: { runner, files: [...testGlobs, ...runnerGlobs[runner]] },
     cases: [],
   };
   createFile(root, file, `${JSON.stringify(config, null, 2)}\n`);

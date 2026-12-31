@@ -352,7 +352,7 @@ async function cli(args: string[]) {
     console.log(version);
     return 0;
   }
-  if (v.help || !cmd) {
+  if (v.help || !cmd || cmd === "help") {
     console.log(help);
     return 0;
   }

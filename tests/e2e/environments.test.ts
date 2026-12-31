@@ -11,6 +11,7 @@ import {
 import { join, resolve } from "node:path";
 import { expect, it, vi } from "vitest";
 import { Budget, limitsFor } from "../../src/budget.js";
+import { init, matches } from "../../src/config.js";
 import { committed } from "../../src/git.js";
 import { runNode, withCopy } from "../../src/isolation.js";
 import { assertPublicData, installedManifest } from "../../src/safety.js";
@@ -182,6 +183,22 @@ it("names the missing Git setup instead of a failed subcommand", () => {
   expect(existsSync(join(r.root, "packages/a/missedcase.json"))).toBe(false);
   rmSync(join(r.root, ".git"), { recursive: true, force: true });
   expect(error(r.root, "init")).toMatch(/not a Git repository/);
+});
+
+it("starts from the test names each runner finds by itself", () => {
+  const r = repo();
+  const files = (manifest: object) => {
+    rmSync(join(r.root, "missedcase.json"), { force: true });
+    r.put("package.json", JSON.stringify(manifest));
+    return init(r.root).suite.files;
+  };
+  expect(matches("src/__tests__/coupon.js", files({ devDependencies: { jest: "30" } }))).toBe(true);
+  const node = files({});
+  expect(matches("coupon_test.mjs", node)).toBe(true);
+  expect(matches("src/latest.mjs", node)).toBe(false);
+  expect(matches("src/__tests__/coupon.js", files({ devDependencies: { vitest: "5" } }))).toBe(
+    false,
+  );
 });
 
 it("stops tests and removes the snapshot copy when interrupted", async () => {

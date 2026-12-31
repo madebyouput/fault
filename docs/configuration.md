@@ -41,7 +41,7 @@ For `check`, select at least one of `suite`, `cases` or `properties`. IDs across
 
 ## Choose the evidence
 
-- **Suite.** Use up to 250 explicit `probe` tests or select existing files with `{"runner":"node","files":["tests/original.test.ts"]}`. The other file runner is `vitest`. Keep new regression tests outside the baseline to measure their added sensitivity. Only a passing suite enables mutations.
+- **Suite.** Use up to 250 explicit `probe` tests or select existing files with `{"runner":"node","files":["tests/original.test.ts"]}`. The other file runners are `vitest` and `jest`. Keep new regression tests outside the baseline to measure their added sensitivity. Only a passing suite enables mutations.
 - **Cases.** Up to 100. Direct cases call an export with up to 32 JSON arguments. An expected value and criterion are required for `intent: "verify"` (default) or `"intentional"`. The latter marks a changed output that satisfies the new expectation as intentional. For `"compare"` omit `expected` and keep the control's expected output. A difference needs review. Set `reference` to a second `{"module":"src/old.ts","export":"accept"}` in the candidate to compare implementations. Use `ignoreFields` only for irrelevant top-level object keys. The same normalization applies to controls and repeated observations.
 - **Named cases.** Use a separate test and control file with exact leaf titles. See [runner examples](test-runners.md).
 - **Properties.** Up to 32 [generated contracts](properties.md) with explicit input generators, preconditions and checks.
@@ -79,7 +79,7 @@ The design takes cues from [Jest path-specific coverage thresholds](https://jest
 
 `base` names a Git reference. `include` defaults to JS, TS and their module and JSX variants. `exclude` defaults to an empty list. Both filter mutation and history sources. They do not shrink Git snapshots or select tests. `strategy` defaults to `generic`. Choose `history` to prioritize compatible learned inversions. `minScore` is optional, from 0 through 100.
 
-`dependencies` defaults to `local`, sharing the installed root `node_modules` with temporary copies. Use `none` for self-contained exports. Vitest requires `local`. The default seed is 42. Set `clock` to a UTC instant such as `"2026-01-01T18:00:00Z"` to fix the export worker's current Date. Test runners manage their own clocks.
+`dependencies` defaults to `local`, sharing the installed root `node_modules` with temporary copies. Workspace packages come from the checked revision. Use `none` for self-contained exports. Vitest requires `local`. The default seed is 42. Set `clock` to a UTC instant such as `"2026-01-01T18:00:00Z"` to fix the export worker's current Date. Test runners manage their own clocks.
 
 ## Budgets
 
