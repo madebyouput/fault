@@ -2,6 +2,8 @@
 
 These [synthetic fixtures](../benchmarks/fault/corpus.json) test regression detection and mutation ordering separately. [Trial data](../benchmarks/fault/results.json) include adverse outcomes, Git revisions, build hashes, run IDs, observations, process counts, time and peak RSS. [Earlier MissedCase studies](legacy-benchmarks.md) use different workloads and remain separate.
 
+For a comparison of approaches on 45 candidates, including where Fault finds less than a plain test file, read [FB-001](research/benchmarks/FB-001.md). The rest of this page covers mutation ordering and an earlier comparison with MissedCase.
+
 ## Results
 
 **The extra checks found two defects the original suite missed. Learning changed the order of known mutations but added no detections.** Three independent trials agreed for every arm on every panel. No observation was inconclusive. The fork build was 0.1.0-dev.0 and the upstream release was MissedCase 1.3.1.

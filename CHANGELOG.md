@@ -15,7 +15,7 @@ First public release. A fork of [MissedCase 1.3.1](https://github.com/DevModee/m
 - `fault explain`, `fault compare`, `fault learn`, `--adaptive` ordering and human review labels. Learning changes the order of checks and never a verdict.
 - An MCP server for protocol 2026-07-28 and earlier, with four read-only tools. None of them runs a check.
 - An agent skill with [guides](docs/integrations.md) for Codex, Claude Code, Gemini CLI, OpenCode and Cursor, plugin manifests, a GitHub Action and a VS Code extension.
-- A reproducible [benchmark](docs/BENCHMARKS.md) that includes the cases Fault misses.
+- Reproducible benchmarks that include the cases Fault misses: [detection](docs/research/benchmarks/FB-001.md) and [mutation ordering](docs/BENCHMARKS.md).
 
 ### Changed from MissedCase
 

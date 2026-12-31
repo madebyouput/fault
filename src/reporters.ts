@@ -118,7 +118,7 @@ export function terminal(r: Report, verbose = false, color = false) {
   for (const g of gates(r)) lines.push(`File ${g.status}  ${clean(g.file)}  ${g.detail}`);
   if (r.budget.partial)
     lines.push(
-      `Partial     ${r.budget.pending.slice(0, 4).join(", ")}. Narrow the scope or raise the limits.`,
+      `Partial     ${r.budget.pending.slice(0, 4).join(", ")}. Use --diff, or raise --max-mutants or --timeout.`,
     );
   if (verbose)
     lines.push(

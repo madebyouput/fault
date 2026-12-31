@@ -80,7 +80,19 @@ Each observation runs in a new process on a disposable copy of the commit. The w
 
 ## Evidence
 
-<!-- benchmark-summary -->
+[FB-001](docs/research/benchmarks/FB-001.md) contains 30 wrong and 15 correct versions of 12 small functions. All 45 pass the visible examples.
+
+| Approach | Wrong versions found | Correct versions blamed |
+| --- | ---: | ---: |
+| Visible tests | 0 of 30 | 0 of 15 |
+| Held-out examples in plain `node:test` | 29 of 30 | 0 of 15 |
+| **`fault evaluate`, same held-out examples** | **27 of 30** | **0 of 15** |
+| fast-check, 100 runs per property | 26 of 30 | 0 of 15 |
+| `fault check`, visible examples only | 0 of 30 | 0 of 15 |
+
+The examples do the finding, not Fault. The same examples in a plain test file found two more, because `evaluate` cannot express an expected throw or a changed argument, and ran about 30 times faster. What Fault adds is a tested answer key, a fresh process for each input, answers kept away from the code and a record you can replay. `fault check` measures your tests, so it does not judge a change on its own.
+
+The functions are synthetic, one author wrote them with their examples, and every fault was chosen to pass the visible tests. The numbers compare approaches on this set and do not predict results in your project. The [ordering benchmark](docs/BENCHMARKS.md) and the [candidates that try to cheat](docs/research/experiments/FE-002-adversarial-candidates.md) are separate.
 
 ## Limitations
 

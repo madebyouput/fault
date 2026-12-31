@@ -15,6 +15,9 @@ In a `verification-gap` the visible examples passed and an independent one faile
 **Why is my result `inconclusive`?**
 The check could not finish reliably. Common causes are a control that failed, an import that did not load, a timeout or two runs that disagreed. Fault does not turn missing evidence into a pass.
 
+**Everything passed. Why is the exit code 2?**
+Some work did not finish, so Fault does not call the check complete. The `Partial` line says what is missing. The usual cause is a file with more mutations than the default limit of 12. Check only your change with `--diff`, or raise `--max-mutants`.
+
 **`fault init` works, but `fault check` says there is nothing to compare.**
 The repository needs at least one commit. `--diff` also needs a parent or a `--base`. Run `fault doctor`.
 
