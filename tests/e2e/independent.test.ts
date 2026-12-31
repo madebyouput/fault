@@ -45,6 +45,7 @@ it("rejects duplicate arguments and keys, unknown fields and changed numbers wit
     '{"id":"count","args":[{"items":[],"label":"canary"}],"expected":-0}',
     '{"id":"count","args":[{"items":[]}],"expected":9,"expected":0}',
     '{"id":"count","args":[{"items":[]}],"expected":9007199254740993}',
+    '{"id":"count","args":[{"items":[]}],"expected":9007199254740993.0}',
   ]) {
     reviewer.put("canary-plan.json", `{"version":1,"cases":[${entry}]}`);
     expect(cli(candidate.root, 2, ...args).exitCode).toBe(2);

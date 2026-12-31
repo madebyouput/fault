@@ -47,7 +47,16 @@ function privatePath(root: string, file: string) {
   return path;
 }
 
-/** JSON.parse keeps the last repeated key and rounds large integers. Refuse both in answer keys. */
+/** Digits and exponent of a number, so that 1.0, 1 and 1e0 match. */
+function decimal(text: string) {
+  const [, whole = "", part = "", power = "0"] =
+    /^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(text) ?? [];
+  const digits = `${whole}${part}`.replace(/^0+/, "");
+  const kept = digits.replace(/0+$/, "");
+  return kept ? `${kept}e${Number(power) - part.length + digits.length - kept.length}` : "0";
+}
+
+/** JSON.parse keeps the last repeated key and rounds long numbers. Refuse both in answer keys. */
 function exactJson(text: string): boolean {
   let exact = true;
   const visit = (node: ts.Node) => {
@@ -56,8 +65,7 @@ function exactJson(text: string): boolean {
       if (new Set(keys).size !== keys.length) exact = false;
     }
     if (ts.isNumericLiteral(node)) {
-      const source = node.getText();
-      if (/^\d+$/.test(source) && BigInt(source) !== BigInt(Number(source))) exact = false;
+      if (decimal(node.getText()) !== decimal(String(Number(node.getText())))) exact = false;
     }
     ts.forEachChild(node, visit);
   };

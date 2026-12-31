@@ -39,7 +39,7 @@ This published example illustrates the format. Use fresh cases for real evaluati
 
 Each hidden `id` selects the public requirement, including its module and export. Supply a distinct argument list for every call to the same target across both sets, even across different IDs. Reordering object keys does not create a new input. Use JSON values and small synthetic data. The module path is relative to the project root.
 
-Use a unique ID of up to 64 characters starting with an ASCII letter, followed by letters, digits, dots, underscores or hyphens. Keep each criterion between 1 and 2,048 characters. The evaluator rejects unknown fields, missing coverage repeated keys, and values that change in JSON, such as negative zero or integers too large to store exactly.
+Use a unique ID of up to 64 characters starting with an ASCII letter, followed by letters, digits, dots, underscores or hyphens. Keep each criterion between 1 and 2,048 characters. The evaluator rejects unknown fields, missing coverage repeated keys, and values that change in JSON, such as negative zero or numbers with too many digits.
 
 ## Run from the candidate Git root
 
