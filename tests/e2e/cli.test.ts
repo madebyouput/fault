@@ -113,7 +113,8 @@ it("delivers evidence, machine-readable CI output, replay and memory through the
   const pattern = JSON.parse(cli(r.root, ["history", "--learn", "HEAD", "--case", "C1"]));
   expect(JSON.parse(cli(r.root, ["history", "--json"])).confirmed[0].id).toBe(pattern.id);
   expect(r.git("status", "--porcelain")).toBe("");
-});
+  // Ten CLI runs, two of them real checks: hosted Intel macOS has needed 70 s.
+}, 180_000);
 
 it("protects a frozen criteria brief and surfaces conflicting outcomes without HTML injection", () => {
   const r = pair();
