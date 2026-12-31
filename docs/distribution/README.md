@@ -2,20 +2,17 @@
 
 Researched on 2026-12-31. All external URLs cited in this folder were accessed that day. **Nothing here has been published**, and no account was created or logged into. "Not documented" means the official page consulted did not say.
 
-The repository was changing while this was written (other work in `src/`, `scripts/` and `examples/`). Re-check file references before applying a proposal.
+## State of the repository
 
-## Before the first npm publish
+| Requirement | State |
+| --- | --- |
+| `mcpName`, `publishConfig`, version 0.1.0, exact `repository.url` | Done |
+| `server.json`, plugin manifests, extension manifest | Done. `npm run release:check` compares their versions |
+| Publish and MCP workflows | Written. They have not run, because that needs the tag on GitHub |
+| README, changelog and guides for a published package | Done |
+| npm organization `madebyouput` | **Missing.** The registry showed no such scope, which does not prove the name is free. If it is taken, the package name changes everywhere |
 
-A published `name@version` can never be changed or reused, so these go first.
-
-1. **Own the scope.** Create the free npm organization `madebyouput`. The registry showed no such scope and no `@madebyouput/fault` package, which does not prove the name is free. If it is taken, the package name changes everywhere.
-2. **Add `mcpName`** to `package.json`: `"mcpName": "io.github.madebyouput/fault"`. The MCP Registry reads it from the published npm package. Without it, registry listing waits for another npm version.
-3. **Add `publishConfig`**: `"publishConfig": { "access": "public" }`. Do not set `provenance: true` there. Provenance needs a supported CI, so a local publish would likely fail.
-4. **Set the version** to `0.1.0` in `package.json` and `package-lock.json`.
-5. **Fix the text that ships.** `README.md` is the npm and Marketplace page. It still says "development build" and tells readers to clone and `npm pack`. `docs/` and `CHANGELOG.md` ("Unreleased") need the same pass.
-6. **Keep `repository.url`** exactly `git+https://github.com/madebyouput/fault.git`. It already matches. Provenance and trusted publishing require it.
-7. **Add the publish workflow** ([npm.md](npm.md#publish-workflow)).
-8. **Add the plugin manifests** if the `v0.1.0` tag should carry them ([agent-plugins.md](agent-plugins.md)).
+A published `name@version` can never be changed or reused. Do not set `provenance: true` in `publishConfig`: provenance needs a supported CI, so a local publish would likely fail.
 
 ### Can the first publish use Trusted Publishing?
 
@@ -35,20 +32,20 @@ A new trusted publisher configuration **expires unless it publishes successfully
 
 | Channel | Verdict | What is missing | Page |
 | --- | --- | --- | --- |
-| npm | Ready after the list above | Organization, 2FA, `mcpName`, version, workflow | [npm](npm.md) |
+| npm | Ready after the account steps | Organization, 2FA and a stage-only token | [npm](npm.md) |
 | GitHub Releases | Ready after tag `v0.1.0` | Decide on upstream tags. Attach no assets (see Gemini) | [releases](github-releases.md) |
 | GitHub Actions Marketplace | Ready after X | Developer Agreement, 2FA, name check. Branding optional | [actions](github-actions-marketplace.md) |
-| MCP Registry | Ready after npm publish with `mcpName` | `server.json`, publish from Actions (org namespace) | [mcp](mcp-registry.md) |
+| MCP Registry | Ready after npm publish | Run the MCP workflow (org namespace) | [mcp](mcp-registry.md) |
 | skills.sh | Ready after npm publish | Discovery already works. Listing follows installs | [skills](skills-sh.md) |
 | VS Code Marketplace | Ready after X | Publisher, icon, README | [vscode](vscode-openvsx.md) |
 | Open VSX | Ready after X | Eclipse account, agreement, namespace | [vscode](vscode-openvsx.md#open-vsx) |
-| Claude Code (own marketplace) | Ready after manifests | Two JSON files | [plugins](agent-plugins.md) |
+| Claude Code (own marketplace) | Ready after the push | Nothing else | [plugins](agent-plugins.md) |
 | Anthropic directory | Ready after X | Paid claude.ai plan, icon, review | [plugins](agent-plugins.md) |
-| Codex (repo marketplace) | Ready after manifests | `plugin.json`, marketplace file | [plugins](agent-plugins.md) |
+| Codex (repo marketplace) | Ready after the push | Nothing else | [plugins](agent-plugins.md) |
 | OpenAI plugin directory | Ready after X | Verified identity, review. Skills-only | [plugins](agent-plugins.md) |
-| Antigravity | Ready after manifest | Marketplace uses a partner intake form | [plugins](agent-plugins.md) |
-| Cursor | Ready after manifest | Manual marketplace review | [plugins](agent-plugins.md) |
-| Gemini CLI | Ready after manifest | Audience narrowed to enterprise and paid API | [gemini](gemini-opencode.md) |
+| Antigravity | Ready after the push | Marketplace uses a partner intake form | [plugins](agent-plugins.md) |
+| Cursor | Ready after the push | Manual marketplace review | [plugins](agent-plugins.md) |
+| Gemini CLI | Ready after the push | Audience narrowed to enterprise and paid API | [gemini](gemini-opencode.md) |
 | OpenCode | Skills work today | No registry to publish to | [opencode](gemini-opencode.md#opencode) |
 | Homebrew, own tap | Ready after npm publish | Tap repository, formula | [packages](package-managers.md) |
 | homebrew-core | NOT APPLICABLE now | Notability and fork rules | [packages](package-managers.md) |
@@ -59,9 +56,8 @@ A new trusted publisher configuration **expires unless it publishes successfully
 ## Blockers
 
 1. The npm organization does not exist or is not yet confirmed as yours.
-2. `mcpName` is absent and the version is `0.1.0-dev.0`.
-3. There is no publish workflow, so there is no route to provenance.
-4. Publication needs explicit approval ([AGENTS.md](../../AGENTS.md)).
+2. The branch has not run on Linux or macOS. That needs a push.
+3. Publication needs explicit approval ([AGENTS.md](../../AGENTS.md)).
 
 ## Release runbook
 
@@ -76,15 +72,7 @@ Steps marked **H** need a person (account, 2FA, agreement or approval).
 
 ### 1. Repository changes (pull request)
 
-Apply the list above, plus `server.json` and `publish-mcp.yml`. Then:
-
-```sh
-npm ci --ignore-scripts
-npm run verify
-npm run test:package
-npm run demo
-npm pack --dry-run --ignore-scripts
-```
+Merge the release branch into `main` with a green Verify run. The local checks are in the [release process](../releases/PROCESS.md#prepare).
 
 ### 2. npm
 
