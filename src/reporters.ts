@@ -116,10 +116,14 @@ export function terminal(r: Report, verbose = false, color = false) {
   if (r.settings.fileThresholds && r.mutation?.files?.length === 0)
     lines.push("No file threshold matched the selected scope.");
   for (const g of gates(r)) lines.push(`File ${g.status}  ${clean(g.file)}  ${g.detail}`);
-  if (r.budget.partial)
+  for (const note of r.limitations)
+    if (/^Not (?:run|copied|used): /.test(note)) lines.push(`Warning     ${note}`);
+  if (r.budget.partial) {
+    const hint = r.budget.pending.some((task) => /mutation\(s\)|limit|budget/.test(task));
     lines.push(
-      `Partial     ${r.budget.pending.slice(0, 4).join(", ")}. Use --diff, or raise --max-mutants or --timeout.`,
+      `Partial     ${r.budget.pending.slice(0, 4).join(". ")}.${hint ? " Use --diff, or raise --max-mutants or --timeout." : ""}`,
     );
+  }
   if (verbose)
     lines.push(
       `Resources   ${r.budget.processes} processes  ·  ${r.budget.iterations} iterations  ·  no model calls`,

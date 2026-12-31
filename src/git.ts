@@ -98,7 +98,7 @@ export function parents(root: string, commit: string): string[] {
 
 export function commonBase(root: string, head: string, base?: string): string | null {
   if (!base) return parents(root, head)[0] ?? null;
-  const sha = git(root, ["merge-base", head, revision(root, base)])
+  const sha = git(root, ["merge-base", head, revision(root, base)], undefined, [0, 1])
     .toString()
     .trim();
   if (!fullHash.test(sha)) throw new Error("No common ancestor. Fetch full Git history.");
@@ -111,9 +111,11 @@ export type Snapshot = {
   files: ReadonlyMap<string, Buffer>;
   locks: Record<string, string>;
   omitted: number;
+  /** Paths behind `omitted`. Reports keep the count and name only affected tests and sources. */
+  dropped?: string[];
 };
 
-function summarize(commit: string, files: Map<string, Buffer>, omitted: number): Snapshot {
+function summarize(commit: string, files: Map<string, Buffer>, dropped: string[]): Snapshot {
   const entries = Array.from(files.keys())
     .sort()
     .map((file) => [file, hash(files.get(file) ?? "")] as const);
@@ -124,7 +126,14 @@ function summarize(commit: string, files: Map<string, Buffer>, omitted: number):
       ),
     ),
   );
-  return { revision: commit, tree: digest(entries), files, locks, omitted };
+  return {
+    revision: commit,
+    tree: digest(entries),
+    files,
+    locks,
+    omitted: dropped.length,
+    dropped,
+  };
 }
 
 function checkPath(seen: Set<string>, file: string) {
@@ -143,14 +152,14 @@ export function committed(root: string, commit: string): Snapshot {
   const records = git(root, ["ls-tree", "-rz", "--full-tree", commit]).toString().split("\0");
   const blobs: { file: string; oid: string }[] = [];
   const seen = new Set<string>();
-  let omitted = 0;
+  const dropped: string[] = [];
   for (const record of records) {
     if (!record) continue;
     const tab = record.indexOf("\t");
     const file = record.slice(tab + 1);
     const [mode, type, oid] = record.slice(0, tab).split(" ");
     if (excluded(file) || mode === "120000" || type !== "blob") {
-      omitted++;
+      dropped.push(file);
       continue;
     }
     if (!oid || !fullHash.test(oid))
@@ -160,7 +169,7 @@ export function committed(root: string, commit: string): Snapshot {
   }
   if (blobs.length > maxFiles) throw new Error(oversized);
   const files = new Map<string, Buffer>();
-  if (blobs.length === 0) return summarize(commit, files, omitted);
+  if (blobs.length === 0) return summarize(commit, files, dropped);
   const data = git(root, ["cat-file", "--batch"], `${blobs.map(({ oid }) => oid).join("\n")}\n`);
   let pos = 0;
   for (const { file, oid } of blobs) {
@@ -182,7 +191,7 @@ export function committed(root: string, commit: string): Snapshot {
     pos += size + 1;
     if (pos > maxBytes) throw new Error(oversized);
   }
-  return summarize(commit, files, omitted);
+  return summarize(commit, files, dropped);
 }
 
 /** Explicitly selected working files. Untracked, non-ignored files participate in the fingerprint. */
@@ -192,26 +201,26 @@ export function working(root: string, commit: string): Snapshot {
     .split("\0");
   const files = new Map<string, Buffer>();
   const seen = new Set<string>();
-  let omitted = 0,
-    bytes = 0;
+  const dropped: string[] = [];
+  let bytes = 0;
   for (const file of names) {
     if (!file || file.startsWith(".missedcase/")) continue;
     if (excluded(file)) {
-      omitted++;
+      dropped.push(file);
       continue;
     }
     checkPath(seen, file);
     const path = inside(root, file);
     const stat = lstatSync(path, { throwIfNoEntry: false });
     if (!stat?.isFile()) {
-      if (stat) omitted++;
+      if (stat) dropped.push(file);
       continue;
     }
     bytes += stat.size;
     if (bytes > maxBytes || files.size >= maxFiles) throw new Error(oversized);
     files.set(file, readFileSync(path));
   }
-  return summarize(commit, files, omitted);
+  return summarize(commit, files, dropped);
 }
 
 export interface Pair {

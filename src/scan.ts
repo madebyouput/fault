@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { posix } from "node:path";
 import ts from "typescript";
-import { configSchema, detectRunner, loadConfig, matches, testGlobs } from "./config.js";
+import { configSchema, defaultGlobs, detectRunner, loadConfig, matches } from "./config.js";
 import type { Named } from "./contracts.js";
 import type { Options } from "./engine.js";
 import { type Pair, snapshots } from "./git.js";
@@ -150,7 +150,10 @@ export function scanPlan(root: string, file: string, opts: Options, explicit = f
       notes: ["Review plan preserved. Only configured checks run."],
       added: 0,
     };
-  const suite = configured?.suite ?? { runner: detectRunner(root), files: testGlobs };
+  const suite = configured?.suite ?? {
+    runner: detectRunner(root),
+    files: defaultGlobs(detectRunner(root)),
+  };
   const discovered =
     suite.runner === "probe"
       ? { cases: [], notes: ["Probe suites use explicit cases."] }

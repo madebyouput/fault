@@ -3,9 +3,10 @@ import { matchesGlob } from "node:path";
 import { z } from "zod";
 import { limitsSchema, profileSchema } from "./budget.js";
 import { caseSchema, fileSchema, idSchema, probeSchema } from "./contracts.js";
-import { requireRoot, validRef } from "./git.js";
+import { requireRoot, validRef, working } from "./git.js";
 import { propertySchema } from "./properties.js";
 import { assertPublicData, createFile, digest, inside, projectFile, readJson } from "./safety.js";
+import { unselectedTests } from "./selection.js";
 import { visualSchema } from "./visual.js";
 
 export const configFile = "missedcase.json";
@@ -35,9 +36,16 @@ export const testGlobs = [
 /** Names that each runner finds on its own but Fault's shared patterns leave out. */
 const runnerGlobs = {
   node: ["**/*{-,_}test.{js,mjs,cjs,ts,mts,cts}"],
-  jest: ["**/__tests__/**/*.{js,ts,mjs,mts,cjs,cts,jsx,tsx}"],
+  jest: [
+    "**/__tests__/**/*.{js,ts,mjs,mts,cjs,cts,jsx,tsx}",
+    "**/{test,spec}.{js,ts,mjs,mts,cjs,cts,jsx,tsx}",
+  ],
   vitest: [],
 };
+export const defaultGlobs = (runner: keyof typeof runnerGlobs) => [
+  ...testGlobs,
+  ...runnerGlobs[runner],
+];
 export const suiteSchema = z.discriminatedUnion("runner", [
   z.strictObject({
     runner: z.enum(["node", "vitest", "jest"]),
@@ -187,9 +195,20 @@ export function init(root: string, file = configFile) {
     throw new Error("Choose a project JSON path such as missedcase.json.");
   requireRoot(root);
   const runner = detectRunner(root);
+  const globs = defaultGlobs(runner);
+  let files: ReadonlyMap<string, Buffer> = new Map();
+  try {
+    files = working(root, "").files;
+  } catch {
+    // An oversized or unportable checkout is reported by the first check.
+  }
+  // Name the tests that only this project's layout reveals, such as test/cart.js.
+  const extra = unselectedTests(files, runner, globs)
+    .map((file) => file.replaceAll("[", "[[]"))
+    .slice(0, 64 - globs.length);
   const config = {
     version: 1,
-    suite: { runner, files: [...testGlobs, ...runnerGlobs[runner]] },
+    suite: { runner, files: [...globs, ...extra] },
     cases: [],
   };
   createFile(root, file, `${JSON.stringify(config, null, 2)}\n`);

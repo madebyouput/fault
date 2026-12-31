@@ -18,6 +18,7 @@ import {
 } from "./report.js";
 import { reviewPlan } from "./review.js";
 import { digest } from "./safety.js";
+import { gaps } from "./selection.js";
 import { Session } from "./session.js";
 import { verifyCase } from "./verify.js";
 
@@ -79,6 +80,8 @@ export async function check(
       "Replay inputs differ. Restore the original configuration, Git files, plan, lockfiles and runtime.",
     );
   }
+  const { unfinished, warnings } = gaps(pair.head, config);
+  for (const task of unfinished) budget.defer(task);
   const s = new Session(pair, { ...config, seed: settings.seed }, budget);
   const memory = saved?.memory ?? recall(pair, config, review.sourceSha256);
   const preferred = new Set(
@@ -158,6 +161,7 @@ export async function check(
     memory,
     attempts: s.attempts,
     limitations: [
+      ...warnings,
       "A disposable working directory does not sandbox code. Only run trusted projects.",
       "A finite number of repeats cannot prove stability. UTC and a V8 seed do not control external state.",
       "The optional fixed clock affects exported functions only. Test runners control their own clocks.",

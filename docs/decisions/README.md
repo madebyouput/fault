@@ -8,5 +8,6 @@
 | [FD-004](FD-004-first-publish.md) | Stage the first npm version from CI | Proposed, needs the owner's accounts |
 | [FD-005](FD-005-upstream-tags.md) | Inherited `v1.x` tags | Open, owner's decision |
 | [FD-006](FD-006-throwing-mutants.md) | Count a mutation that makes a test throw as detected | Accepted |
+| [FD-007](FD-007-unselected-tests.md) | Do not pass while default patterns leave tests out | Accepted |
 
 Add a new file for each decision. When one changes, mark the old record as superseded and link the new one.

@@ -8,7 +8,7 @@ import {
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { expect, it, vi } from "vitest";
 import { Budget, limitsFor } from "../../src/budget.js";
 import { init, matches } from "../../src/config.js";
@@ -170,6 +170,130 @@ import { limit } from "installed"; test("late", () => assert.equal(ok(limit), tr
   expect(check()).toBe("passed");
   expect(existsSync(join(r.root, "packages/rule/index.mjs"))).toBe(true);
   expect(existsSync(join(r.root, "node_modules/installed/index.mjs"))).toBe(true);
+});
+
+it("tests the commit when an installed package holds or imports repository code", () => {
+  const pkg = (name: string, extra = {}) =>
+    JSON.stringify({ name, version: "1.0.0", type: "module", exports: "./index.mjs", ...extra });
+  const rule = (body: string) => ({ "lib/rule/index.mjs": `export const ok = ${body};` });
+  const good = rule("(h) => h <= 18");
+  const bad = rule("() => false");
+  const plugin = pkg("plugin", { peerDependencies: { "@acme/rule": "*" } });
+  type Fixture = ReturnType<typeof repo>;
+  const link = (r: Fixture, from: string, to: string) => {
+    mkdirSync(dirname(join(r.root, to)), { recursive: true });
+    symlinkSync(join(r.root, from), join(r.root, to), "junction");
+  };
+  const layouts: Record<string, (r: Fixture, modules: string) => void> = {
+    // npm: an installed plugin beside a workspace link.
+    "a plugin that imports a workspace package": (r, modules) => {
+      link(r, "lib/rule", `${modules}/@acme/rule`);
+      r.put(`${modules}/plugin/package.json`, plugin);
+      r.put(`${modules}/plugin/index.mjs`, 'export { ok } from "@acme/rule";');
+    },
+    // Yarn: a file: dependency is a plain copy.
+    "a copied folder": (r, modules) => {
+      r.put(`${modules}/@acme/rule/package.json`, pkg("@acme/rule"));
+      r.put(`${modules}/@acme/rule/index.mjs`, good["lib/rule/index.mjs"]);
+      r.put(`${modules}/plugin/package.json`, plugin);
+      r.put(`${modules}/plugin/index.mjs`, 'export { ok } from "@acme/rule";');
+    },
+    // pnpm: both packages live in the store, which also hoists them.
+    "a linked store": (r, modules) => {
+      const copied = `${modules}/.pnpm/@acme+rule@file+lib+rule/node_modules/@acme/rule`;
+      r.put(`${copied}/package.json`, pkg("@acme/rule"));
+      r.put(`${copied}/index.mjs`, good["lib/rule/index.mjs"]);
+      const entry = `${modules}/.pnpm/plugin@1.0.0/node_modules`;
+      r.put(`${entry}/plugin/package.json`, plugin);
+      r.put(`${entry}/plugin/index.mjs`, 'export { ok } from "@acme/rule";');
+      link(r, copied, `${entry}/@acme/rule`);
+      link(r, copied, `${modules}/.pnpm/node_modules/@acme/rule`);
+      link(r, `${entry}/plugin`, `${modules}/plugin`);
+    },
+  };
+  for (const [name, install] of Object.entries(layouts)) {
+    const r = repo();
+    r.commit({
+      ...good,
+      "lib/rule/package.json": pkg("@acme/rule"),
+      "package.json": JSON.stringify({ dependencies: { "@acme/rule": "file:./lib/rule" } }),
+      // An unrelated manifest cannot redirect the packages of the project.
+      "fixtures/app/package.json": JSON.stringify({ dependencies: { plugin: "file:./stub" } }),
+      "a.test.mjs": `import test from "node:test"; import assert from "node:assert/strict";
+import { ok } from "plugin"; test("late", () => assert.equal(ok(18), true));`,
+      "missedcase.json": JSON.stringify({
+        version: 1,
+        suite: { runner: "node", files: ["*.test.mjs"] },
+      }),
+    });
+    install(r, "node_modules");
+    const check = () => {
+      const args = ["check", "--max-mutants", "0", "--json"];
+      return JSON.parse(cli(r.root, args).stdout).baseline.status;
+    };
+    r.put("lib/rule/index.mjs", bad["lib/rule/index.mjs"]);
+    expect(check(), name).toBe("passed");
+    r.commit(bad);
+    r.put("lib/rule/index.mjs", good["lib/rule/index.mjs"]);
+    expect(check(), name).toBe("failed");
+    // Without the package in the commit, its import fails even if the checkout has it.
+    r.git("rm", "-rq", "--cached", "lib");
+    r.git("commit", "-qm", "Remove the package");
+    expect(check(), name).toBe("inconclusive");
+    expect(existsSync(join(r.root, "lib/rule/index.mjs"))).toBe(true);
+  }
+});
+
+it("does not pass while tests outside the selection are left out", () => {
+  const r = repo();
+  const test = (body: string) =>
+    `import test from "node:test"; import assert from "node:assert/strict"; test("a", () => ${body});`;
+  r.commit({
+    "test/ok.test.mjs": test("{}"),
+    "test/cart.mjs": test("assert.equal(1, 2)"),
+    "test/helper.mjs": "export const test = 1;",
+  });
+  const run = () => {
+    const result = cli(r.root, ["check"]);
+    return { status: result.status, text: result.stdout };
+  };
+  const { files } = init(r.root).suite;
+  expect(files).toContain("test/cart.mjs");
+  expect(files).not.toContain("test/helper.mjs");
+  const config = (extra: object) => ({
+    "missedcase.json": JSON.stringify({ version: 1, ...extra }),
+  });
+  r.commit(config({ suite: { runner: "node", files } }));
+  expect(run().status).toBe(1);
+
+  const shared = files.filter((file) => file !== "test/cart.mjs");
+  r.commit(config({ suite: { runner: "node", files: shared } }));
+  expect(run()).toMatchObject({
+    status: 2,
+    text: expect.stringMatching(/Partial .*outside suite\.files: test\/cart\.mjs/),
+  });
+  // A list written by hand can be a deliberate subset. An exclusion settles the question.
+  r.commit(config({ suite: { runner: "node", files: ["test/ok.test.mjs"] } }));
+  expect(run()).toMatchObject({ status: 0, text: expect.stringMatching(/Warning .*cart\.mjs/) });
+  r.commit(config({ suite: { runner: "node", files: shared }, exclude: ["test/cart.mjs"] }));
+  expect(run()).toMatchObject({ status: 0, text: expect.not.stringMatching(/Warning|Partial/) });
+});
+
+it("reports tracked tests and sources that cannot be copied", () => {
+  const r = repo();
+  const test = 'import test from "node:test"; test("a", () => {});';
+  r.commit({
+    "ok.test.mjs": test,
+    "missedcase.json": JSON.stringify({ version: 1, suite: { runner: "node" } }),
+    "src/coverage/report.mjs": "export {};",
+  });
+  const first = cli(r.root, ["check"]);
+  expect(first.status, first.stdout).toBe(0);
+  expect(first.stdout).toMatch(/Warning .*src\/coverage\/report\.mjs/);
+  r.commit({ "src/credentials/store.test.mjs": test.replace("{}", "{ throw 1 }") });
+  const second = cli(r.root, ["check"]);
+  expect(second.status, second.stdout).toBe(2);
+  expect(second.stdout).toMatch(/Partial .*src\/credentials\/store\.test\.mjs/);
 });
 
 it("names the missing Git setup instead of a failed subcommand", () => {
