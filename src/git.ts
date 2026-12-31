@@ -34,6 +34,7 @@ export function git(root: string, args: string[], input?: string, acceptable = [
         ...process.env,
         GIT_OPTIONAL_LOCKS: "0",
         GIT_TERMINAL_PROMPT: "0",
+        LC_ALL: "C",
         GIT_NO_LAZY_FETCH: "1",
         GIT_CONFIG_NOSYSTEM: "1",
         GIT_CONFIG_GLOBAL: process.platform === "win32" ? "NUL" : "/dev/null",
@@ -41,11 +42,23 @@ export function git(root: string, args: string[], input?: string, acceptable = [
     },
   );
   if (result.error || result.status === null || !acceptable.includes(result.status)) {
+    if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT")
+      throw new Error("Git was not found. Install it and check that it is on PATH.");
+    const reason = String(result.stderr ?? "");
+    if (/not a git repository/i.test(reason))
+      throw new Error("This folder is not a Git repository. Run git init and commit your files.");
+    if (/dubious ownership/i.test(reason))
+      throw new Error("Another user owns this repository. Run Fault as its owner.");
     throw new Error(
       `Git ${args[0]} failed. Run from the repository root and fetch the required revisions and blobs first.`,
     );
   }
   return result.stdout;
+}
+
+export function requireRoot(root: string) {
+  if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
+    throw new Error("Run Fault at the Git repository root.");
 }
 
 export function validRef(ref: string): boolean {
@@ -57,10 +70,20 @@ export function validRef(ref: string): boolean {
 export function revision(root: string, ref: string): string {
   if (!validRef(ref))
     throw new Error("Invalid Git revision. Specify a branch, tag or commit hash.");
-  const commit = git(root, ["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`])
+  const commit = git(
+    root,
+    ["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`],
+    undefined,
+    [0, 1],
+  )
     .toString()
     .trim();
-  if (!fullHash.test(commit)) throw new Error("Cannot resolve commit. Fetch the missing revision.");
+  if (!fullHash.test(commit))
+    throw new Error(
+      ref === "HEAD"
+        ? "This repository has no commits yet. Commit your files first."
+        : `Cannot find revision ${ref}. Check the name or fetch it.`,
+    );
   return commit;
 }
 
@@ -201,8 +224,7 @@ export function snapshots(
   root: string,
   options: { base?: string | undefined; head?: string | undefined; worktree: boolean },
 ): Pair {
-  if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
-    throw new Error("Run Fault at the Git repository root.");
+  requireRoot(root);
   if (options.worktree && options.head && options.head !== "HEAD")
     throw new Error("Choose either --worktree or --head. A working snapshot starts at HEAD.");
   const head = revision(root, options.head ?? "HEAD");

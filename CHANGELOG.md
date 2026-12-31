@@ -27,6 +27,7 @@ First public release. A fork of [MissedCase 1.3.1](https://github.com/DevModee/m
 - Paths such as `src/users/` or `app/home/` no longer trigger the private data filter.
 - On Windows, a `git.exe` inside the checked repository can no longer run in place of Git.
 - Vitest and Jest projects installed with pnpm or npm's linked strategy work, and so do property checks there.
+- In npm, pnpm and Yarn workspaces, a check loads workspace packages from the commit. Before, it could import the working files and pass a broken commit.
 - `node:test` files under bracketed directories such as `app/[id]/` are found.
 - Interrupting a check stops its test processes and removes its temporary copies. A process left behind by a test no longer discards the result.
 - A hook lock left by a killed process expires after ten minutes.

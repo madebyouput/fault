@@ -3,7 +3,7 @@ import { matchesGlob } from "node:path";
 import { z } from "zod";
 import { limitsSchema, profileSchema } from "./budget.js";
 import { caseSchema, fileSchema, idSchema, probeSchema } from "./contracts.js";
-import { validRef } from "./git.js";
+import { requireRoot, validRef } from "./git.js";
 import { propertySchema } from "./properties.js";
 import { assertPublicData, createFile, digest, inside, projectFile, readJson } from "./safety.js";
 import { visualSchema } from "./visual.js";
@@ -179,6 +179,7 @@ export function detectRunner(root: string): "node" | "vitest" | "jest" {
 export function init(root: string, file = configFile) {
   if (!projectFile(file) || !file.endsWith(".json") || file === "package.json")
     throw new Error("Choose a project JSON path such as missedcase.json.");
+  requireRoot(root);
   const config = {
     version: 1,
     suite: { runner: detectRunner(root), files: testGlobs },

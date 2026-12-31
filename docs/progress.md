@@ -36,3 +36,16 @@ Local verification passed 191 tests with five visual skips. The separate visual 
 ## 7 - Rattle on Linux
 
 The first workflow stopped at the version check with exit 141. Capturing the version before matching it fixed the pipeline. [Run 52818549887](https://github.com/madebyouput/fault/actions/runs/52818549887) passed the Fault audit and all four native controls with the pinned community build of Rattle 3237c149. See [CI](ci.md#rattle-on-linux) for the exact scope and [public precedents](articles/blood-rattle.md#antecedentes-públicos) for related work.
+
+## 8 - Preparing 0.1.0
+
+Work on branch `release/0.1.0`, not published. Windows 11, Node 26.7.0, npm 11.19.0 unless noted.
+
+- **Audit.** Six edits that weaken tests went unnoticed. All six are now reported, with a control commit that stays clean. This is a regression check, not a detection rate. See [FE-001](research/experiments/FE-001-audit-weakening.md).
+- **Package tested by a separate role.** An agent that did not write the code worked from the installed archive. It found one blocker: with npm workspaces or `file:` dependencies, `check` loaded the working files instead of the commit and could pass a broken commit. Workspace links now lead to the copied revision, and the new test fails on the previous code. It also found misleading Git errors, `init` running in a subdirectory and Jest's `__tests__` folder being ignored. Those are fixed. The Node 24.12.0 checks passed.
+- **Installs.** pnpm and npm's linked strategy failed before and now have coverage in the package test.
+- **Distribution.** One [page per channel](distribution/README.md), with sources and the steps that need a person. [Release process](releases/PROCESS.md).
+- **Research.** [Index](research/INDEX.md) of papers, alternatives, experiments and rejected ideas.
+- **VS Code.** The extension runs checks after confirmation. Tested in VS Code 1.151.1 on Windows. Dialogs were not reviewed by a person.
+
+The new code has not run on Linux or macOS. That needs the branch on GitHub, which waits for approval.

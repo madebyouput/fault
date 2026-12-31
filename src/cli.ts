@@ -11,7 +11,7 @@ import { annotate, dispositions } from "./dispositions.js";
 import { check, type Options } from "./engine.js";
 import { design, evaluate, replayPrivate } from "./evaluate.js";
 import { generate } from "./generate.js";
-import { git, revision } from "./git.js";
+import { git, requireRoot, revision } from "./git.js";
 import { history, learn } from "./history.js";
 import { onStop, readEvent } from "./hook.js";
 import { compare, explain } from "./insights.js";
@@ -262,8 +262,7 @@ function doctor(root: string, file: string) {
     return process.version;
   });
   inspect("Git", () => {
-    if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
-      throw new Error("Run Fault at the repository root.");
+    requireRoot(root);
     return `${git(root, ["--version"]).toString().trim()} · ${revision(root, "HEAD").slice(0, 12)}`;
   });
   let c: ReturnType<typeof loadConfig> | undefined;

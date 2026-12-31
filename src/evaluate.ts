@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Budget, limitsFor } from "./budget.js";
 import { configSchema } from "./config.js";
 import { agrees, type Json, probeSchema } from "./contracts.js";
-import { committed, git, revision } from "./git.js";
+import { committed, requireRoot, revision } from "./git.js";
 import { matrixExamples } from "./matrix.js";
 import { version } from "./report.js";
 import { assertPublicData, createFile, digest, readJson } from "./safety.js";
@@ -178,8 +178,7 @@ async function execute(
   control?: string,
   traces?: Trace[],
 ) {
-  if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
-    throw new Error("Run Fault at the Git repository root.");
+  requireRoot(root);
   const candidate = revision(root, head);
   const metadata = { version: 1, revision: candidate } as const;
   let reference: { revision: string; verdict: ReturnType<typeof verdict> } | undefined;

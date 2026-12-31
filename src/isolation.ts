@@ -4,13 +4,14 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { delimiter, dirname, isAbsolute, join, relative, sep } from "node:path";
 import type { Budget } from "./budget.js";
 import type { Snapshot } from "./git.js";
 import { inside, portable } from "./safety.js";
@@ -50,6 +51,58 @@ function release(folder: string) {
   if (!copies.size) for (const signal of Object.keys(signals)) process.off(signal, interrupt);
 }
 
+/**
+ * Share installed packages with a copy. Workspace links lead back to the checkout, so they are
+ * pointed at the copied revision instead. Otherwise the suite would test uncommitted files.
+ */
+function shareModules(root: string, cwd: string, folder = "") {
+  const source = join(root, folder, "node_modules");
+  const target = join(cwd, folder, "node_modules");
+  const installed: string[] = [];
+  const workspaces = new Map<string, string>();
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    const names = entry.name.startsWith("@")
+      ? readdirSync(join(source, entry.name), { withFileTypes: true }).map((e) => ({
+          name: join(entry.name, e.name),
+          link: e.isSymbolicLink(),
+          folder: e.isDirectory(),
+        }))
+      : [{ name: entry.name, link: entry.isSymbolicLink(), folder: entry.isDirectory() }];
+    for (const item of names) {
+      if (item.link) {
+        const path = join(source, item.name);
+        if (!existsSync(path)) continue;
+        const local = relative(root, realpathSync.native(path));
+        const parts = local.split(sep);
+        if (!isAbsolute(local) && parts[0] !== ".." && !parts.includes("node_modules")) {
+          workspaces.set(item.name, local);
+          continue;
+        }
+      }
+      if (item.link || item.folder) installed.push(item.name);
+    }
+  }
+  if (!workspaces.size) {
+    symlinkSync(source, target, "junction");
+    return;
+  }
+  const link = (from: string, name: string) => {
+    mkdirSync(dirname(join(target, name)), { recursive: true, mode: 0o700 });
+    symlinkSync(from, join(target, name), "junction");
+  };
+  for (const name of installed) link(join(source, name), name);
+  for (const [name, local] of workspaces) {
+    // A package that this revision lacks stays missing. Its import must fail.
+    if (!existsSync(join(cwd, local))) continue;
+    link(join(cwd, local), name);
+    if (
+      existsSync(join(root, local, "node_modules")) &&
+      !existsSync(join(cwd, local, "node_modules"))
+    )
+      shareModules(root, cwd, local);
+  }
+}
+
 export async function withCopy<T>(
   root: string,
   snapshot: Snapshot,
@@ -83,7 +136,7 @@ export async function withCopy<T>(
     if (deps === "local" && existsSync(depsPath)) {
       if (!lstatSync(depsPath).isDirectory())
         throw new Error("Use a regular local node_modules directory or set dependencies to none.");
-      symlinkSync(depsPath, join(cwd, "node_modules"), "junction");
+      shareModules(realpathSync.native(root), cwd);
     }
     return await action(cwd);
   } finally {

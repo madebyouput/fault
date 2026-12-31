@@ -9,7 +9,9 @@ export async function replay(root: string, config: Config, id: string): Promise<
   const saved = readReport(root, id);
   if (digest(config) !== saved.environment.configSha256)
     throw new Error(
-      "Configuration fingerprint changed. Restore the exact project configuration and select it with --config.",
+      saved.settings.scan
+        ? "This run came from scan discovery. Replay it with --scan and the original configuration."
+        : "Configuration fingerprint changed. Restore the exact project configuration and select it with --config.",
     );
   const { base, head, worktree } = saved.environment.git;
   const current = revision(root, "HEAD");

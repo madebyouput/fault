@@ -3,6 +3,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  rmSync,
   symlinkSync,
   utimesSync,
   writeFileSync,
@@ -133,6 +134,54 @@ it("reads a linked runner manifest only inside the project's node_modules", () =
   expect(installedManifest(r.root, "vitest")).toEqual({ version: "5.0.0" });
   expect(() => installedManifest(r.root, "jest")).toThrow(/outside/);
   expect(installedManifest(r.root, "absent")).toBeNull();
+});
+
+it("tests workspace packages from the commit instead of the checkout", () => {
+  const r = repo();
+  const suite = (imported: string) => `import test from "node:test";
+import assert from "node:assert/strict"; import { ok } from "${imported}";
+import { limit } from "installed"; test("late", () => assert.equal(ok(limit), true));`;
+  const manifest = (name: string) =>
+    JSON.stringify({ name, version: "1.0.0", type: "module", exports: "./index.mjs" });
+  r.commit({
+    "packages/rule/package.json": manifest("@acme/rule"),
+    "packages/rule/index.mjs": "export const ok = (h) => h < 18;",
+    "packages/app/late.test.mjs": suite("@acme/rule"),
+    "missedcase.json": JSON.stringify({
+      version: 1,
+      suite: { runner: "node", files: ["packages/app/*.test.mjs"] },
+    }),
+  });
+  r.put("node_modules/installed/package.json", manifest("installed"));
+  r.put("node_modules/installed/index.mjs", "export { limit } from '@nested/limit';");
+  // Installed packages keep resolving their own dependencies from the shared folder.
+  r.put("node_modules/@nested/limit/package.json", manifest("@nested/limit"));
+  r.put("node_modules/@nested/limit/index.mjs", "export const limit = 18;");
+  mkdirSync(join(r.root, "node_modules/@acme"), { recursive: true });
+  symlinkSync(join(r.root, "packages/rule"), join(r.root, "node_modules/@acme/rule"), "junction");
+  // The checkout already has the fix. The commit under review does not.
+  r.put("packages/rule/index.mjs", "export const ok = (h) => h <= 18;");
+  const check = () =>
+    JSON.parse(cli(r.root, ["check", "--max-mutants", "0", "--json"]).stdout).baseline.status;
+  expect(check()).toBe("failed");
+  r.commit({ "packages/rule/index.mjs": "export const ok = (h) => h <= 18;" });
+  r.put("packages/rule/index.mjs", "export const ok = () => false;");
+  expect(check()).toBe("passed");
+  expect(existsSync(join(r.root, "packages/rule/index.mjs"))).toBe(true);
+  expect(existsSync(join(r.root, "node_modules/installed/index.mjs"))).toBe(true);
+});
+
+it("names the missing Git setup instead of a failed subcommand", () => {
+  const r = repo();
+  const error = (cwd: string, ...args: string[]) =>
+    JSON.parse(cli(cwd, [...args, "--json"]).stdout).error;
+  expect(error(r.root, "audit")).toMatch(/no commits yet/);
+  r.commit({ "packages/a/a.mjs": "1" });
+  expect(error(r.root, "audit", "--base", "absent")).toMatch(/Cannot find revision absent/);
+  expect(error(join(r.root, "packages/a"), "init")).toMatch(/repository root/);
+  expect(existsSync(join(r.root, "packages/a/missedcase.json"))).toBe(false);
+  rmSync(join(r.root, ".git"), { recursive: true, force: true });
+  expect(error(r.root, "init")).toMatch(/not a Git repository/);
 });
 
 it("stops tests and removes the snapshot copy when interrupted", async () => {
