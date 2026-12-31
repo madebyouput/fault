@@ -30,6 +30,7 @@ First public release. A fork of [MissedCase 1.3.1](https://github.com/DevModee/m
 - Vitest and Jest projects installed with pnpm or npm's linked strategy work, and so do property checks there.
 - In npm, pnpm and Yarn workspaces, a check loads workspace packages from the commit. Before, it could import the working files and pass a broken commit.
 - `fault init` includes Jest's `__tests__` folders and `-test` or `_test` names for `node:test`. It stops outside the repository root, and errors say when the folder is not a repository or has no commits.
+- A mutation that makes a test throw counts as detected. Before, one such mutation left a correct change as incomplete with exit code 2.
 - `node:test` files under bracketed directories such as `app/[id]/` are found.
 - Interrupting a check stops its test processes and removes its temporary copies. A process left behind by a test no longer discards the result.
 - A hook lock left by a killed process expires after ten minutes.

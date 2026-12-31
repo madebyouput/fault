@@ -72,6 +72,39 @@ it("keeps unexamined survivors in the denominator, enforces thresholds and accou
   expect(local.budget.mutants).toBe(0);
 });
 
+it("counts a variant that makes a test throw and keeps a failed import inconclusive", async () => {
+  const r = repo();
+  const suite = `import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {first} from './first.mjs';
+test('empty',()=>assert.equal(first([]),''));
+test('one',()=>assert.equal(first(['a']),'A'));`;
+  r.commit({
+    "first.mjs": "export const first = (list) => (list.length === 0 ? '' : list[0].toUpperCase());",
+    "first.test.mjs": suite,
+  });
+  const config = configSchema.parse({
+    version: 1,
+    limits: { repetitions: 2 },
+    suite: { runner: "node" },
+  });
+  const report = await check(r.root, config);
+  expect(report.mutation?.results).toHaveLength(1);
+  expect(report.mutation?.results[0]).toMatchObject({
+    status: "detected",
+    reason: expect.stringMatching(/throw/),
+  });
+  expect(report).toMatchObject({ status: "completed", exitCode: 0 });
+  r.commit({
+    "first.mjs": `const ready = 1 === 1;
+if (!ready) throw new Error('setup');
+export const first = (list) => (list.length ? list[0].toUpperCase() : '');`,
+  });
+  const loading = await check(r.root, config);
+  expect(loading.mutation?.summary).toMatchObject({ detected: 0, invalid: 1 });
+  expect(loading.exitCode).toBe(2);
+});
+
 it("counts a detected mutation on a real node:test suite and leaves comment-only diffs unscored", async () => {
   const r = project();
   r.commit({

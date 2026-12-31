@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { suiteOutcomeSchema } from "../adapters/suite.js";
+import { type SuiteOutcome, suiteOutcomeSchema } from "../adapters/suite.js";
 import { type Baseline, consistent, observeSuite } from "../baseline.js";
 import type { Profile } from "../budget.js";
 import { type Config, matches } from "../config.js";
@@ -100,6 +100,18 @@ function summarize(results: MutationResult[]) {
   };
 }
 
+/** Every test of the passing baseline ran again and at least one stopped with a thrown error. */
+function threw(outcome: SuiteOutcome, baseline: SuiteOutcome | undefined) {
+  return (
+    outcome.status === "error" &&
+    outcome.discovery !== null &&
+    outcome.discovery === baseline?.discovery &&
+    outcome.total === baseline.total &&
+    outcome.skipped === baseline.skipped &&
+    outcome.passed < baseline.passed
+  );
+}
+
 async function execute(
   s: Session,
   baseline: Baseline,
@@ -127,7 +139,10 @@ async function execute(
   for (let i = 0; i < repeats; i++) {
     const result = await observeSuite(s, suite, baseline.files, c.id, overlay);
     out.outcomes.push(result);
-    if (result.status === "error" || result.status === "timeout") {
+    if (
+      result.status === "timeout" ||
+      (result.status === "error" && !threw(result, baseline.outcomes[0]))
+    ) {
       out.reason = result.reason;
       if (result.status === "timeout") out.status = "timeout";
       return out;
@@ -149,6 +164,11 @@ async function execute(
   if (out.outcomes[0]?.status === "failed") {
     out.status = "detected";
     out.reason = "An assertion in the original suite consistently detected the variant.";
+    return out;
+  }
+  if (out.outcomes[0]?.status === "error") {
+    out.status = "detected";
+    out.reason = "The variant made a test in the original suite throw on every repeat.";
     return out;
   }
   out.status = "survived";
