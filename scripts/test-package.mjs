@@ -35,7 +35,14 @@ try {
   assert.ok(existsSync(join(installed, "dist", "cli.js")));
   const demo = join(installed, "examples", "fault.mjs");
   assert.ok(existsSync(demo));
-  execFileSync(process.execPath, [demo], { cwd: dir, stdio: "inherit", timeout: 180000 });
+  const out = execFileSync(process.execPath, [join(installed, "dist", "cli.js"), "demo", "--json"], {
+    cwd: dir, encoding: "utf8", windowsHide: true, timeout: 180000,
+  });
+  const result = JSON.parse(out);
+  assert.deepEqual(result.candidates.map(c => c.verdict), ["verification-gap", "verification-gap", "passed"]);
+  assert.equal(result.wrongAnswerKey, "inconclusive");
+  assert.equal(result.regression.replayMatched, true);
+  console.log(`Installed demo completed in ${result.seconds}s`);
   console.log(pack.filename, pack.files.length, "files", pack.integrity);
 } finally {
   rmSync(dir, { recursive: true, force: true, maxRetries: 4 });
