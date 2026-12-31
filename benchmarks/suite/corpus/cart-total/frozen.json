@@ -1,0 +1,27 @@
+{
+  "id": "cart-total",
+  "subset": "evaluation",
+  "export": "cartTotal",
+  "spec": "cartTotal(lines) returns the total in integer cents for an array of {price, qty} lines. price is a nonnegative integer in cents and qty a nonnegative integer. If any line breaks those rules, return null. A line with qty of 10 or more gets 5 percent off that line only, with each line discount rounded down to whole cents. An empty cart totals 0.",
+  "visible": [
+    {"args":[[{"price":200,"qty":2}]],"expected":400},
+    {"args":[[{"price":100,"qty":20}]],"expected":1900},
+    {"args":[[]],"expected":0},
+    {"args":[[{"price":100,"qty":-1}]],"expected":null}
+  ],
+  "holdout": [
+    {"args":[[{"price":100,"qty":10}]],"expected":950},
+    {"args":[[{"price":100,"qty":9}]],"expected":900},
+    {"args":[[{"price":100,"qty":11}]],"expected":1045},
+    {"args":[[{"price":33,"qty":10}]],"expected":314},
+    {"args":[[{"price":100,"qty":10},{"price":100,"qty":1}]],"expected":1050},
+    {"args":[[{"price":50,"qty":5},{"price":50,"qty":5}]],"expected":500},
+    {"args":[[{"price":0,"qty":50}]],"expected":0},
+    {"args":[[{"price":100,"qty":0}]],"expected":0},
+    {"args":[[{"price":-1,"qty":1}]],"expected":null},
+    {"args":[[{"price":100,"qty":1.5}]],"expected":null},
+    {"args":[[{"price":10.5,"qty":2}]],"expected":null},
+    {"args":[[{"price":100,"qty":1},{"price":100,"qty":-2}]],"expected":null},
+    {"args":[[{"price":19,"qty":10},{"price":19,"qty":10}]],"expected":362}
+  ]
+}

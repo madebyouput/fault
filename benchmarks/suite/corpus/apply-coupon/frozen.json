@@ -1,0 +1,26 @@
+{
+  "id": "apply-coupon",
+  "subset": "development",
+  "export": "applyCoupon",
+  "spec": "applyCoupon(totalCents, code) returns the amount to pay in integer cents. totalCents is a nonnegative integer and code is a string. Surrounding spaces and letter case in code are ignored. SAVE10 takes 10 percent off totals of at least 2000, with the discount rounded down to whole cents. FLAT500 takes 500 off totals of at least 1000. Any other code, or a total below the coupon minimum, leaves the total unchanged.",
+  "visible": [
+    {"args":[3000,"SAVE10"],"expected":2700},
+    {"args":[1500,"FLAT500"],"expected":1000},
+    {"args":[1500,"SAVE10"],"expected":1500},
+    {"args":[3000,"NONE"],"expected":3000}
+  ],
+  "holdout": [
+    {"args":[2000,"SAVE10"],"expected":1800},
+    {"args":[1999,"SAVE10"],"expected":1999},
+    {"args":[2001,"SAVE10"],"expected":1801},
+    {"args":[2009,"SAVE10"],"expected":1809},
+    {"args":[1000,"FLAT500"],"expected":500},
+    {"args":[999,"FLAT500"],"expected":999},
+    {"args":[1001,"FLAT500"],"expected":501},
+    {"args":[3000," save10 "],"expected":2700},
+    {"args":[1500,"flat500"],"expected":1000},
+    {"args":[3000,""],"expected":3000},
+    {"args":[3000,"SAVE100"],"expected":3000},
+    {"args":[0,"SAVE10"],"expected":0}
+  ]
+}

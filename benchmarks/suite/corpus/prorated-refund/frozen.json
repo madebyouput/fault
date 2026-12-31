@@ -1,0 +1,25 @@
+{
+  "id": "prorated-refund",
+  "subset": "evaluation",
+  "export": "proratedRefund",
+  "spec": "proratedRefund(priceCents, startDate, cancelDate) refunds the unused part of a 30-day plan. priceCents is a nonnegative integer. The dates are YYYY-MM-DD strings naming UTC calendar days. Days used is the number of calendar days from startDate to cancelDate (cancelling on the start date uses 0 days), limited to the range 0 to 30. Return priceCents * (30 - used) / 30, rounded down to whole cents.",
+  "visible": [
+    {"args":[3000,"2026-03-01","2026-03-11"],"expected":2000},
+    {"args":[3000,"2026-03-01","2026-03-31"],"expected":0},
+    {"args":[3000,"2026-03-01","2026-03-02"],"expected":2900}
+  ],
+  "holdout": [
+    {"args":[3000,"2026-03-01","2026-03-01"],"expected":3000},
+    {"args":[3000,"2026-03-10","2026-03-01"],"expected":3000},
+    {"args":[3000,"2026-03-01","2026-05-01"],"expected":0},
+    {"args":[3000,"2026-01-25","2026-02-04"],"expected":2000},
+    {"args":[1000,"2026-03-01","2026-03-02"],"expected":966},
+    {"args":[1000,"2026-03-01","2026-03-30"],"expected":33},
+    {"args":[100,"2026-03-01","2026-03-16"],"expected":50},
+    {"args":[0,"2026-03-01","2026-03-11"],"expected":0},
+    {"args":[3000,"2025-12-31","2026-01-01"],"expected":2900},
+    {"args":[3000,"2028-02-28","2028-03-01"],"expected":2800},
+    {"args":[3000,"2026-02-28","2026-03-01"],"expected":2900},
+    {"args":[3000,"2026-03-07","2026-03-09"],"expected":2800}
+  ]
+}

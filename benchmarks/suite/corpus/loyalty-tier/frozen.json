@@ -1,0 +1,25 @@
+{
+  "id": "loyalty-tier",
+  "subset": "evaluation",
+  "export": "loyaltyTier",
+  "spec": "loyaltyTier(points) returns 'bronze' for 0 to 999 points, 'silver' for 1000 to 4999 and 'gold' from 5000. points must be a nonnegative integer. For anything else (negative, fractional or not of type number) throw a RangeError.",
+  "visible": [
+    {"args":[100],"expected":"bronze"},
+    {"args":[2500],"expected":"silver"},
+    {"args":[9000],"expected":"gold"},
+    {"args":[-5],"throws":"RangeError"}
+  ],
+  "holdout": [
+    {"args":[0],"expected":"bronze"},
+    {"args":[999],"expected":"bronze"},
+    {"args":[1000],"expected":"silver"},
+    {"args":[1001],"expected":"silver"},
+    {"args":[4999],"expected":"silver"},
+    {"args":[5000],"expected":"gold"},
+    {"args":[5001],"expected":"gold"},
+    {"args":[-1],"throws":"RangeError"},
+    {"args":[10.5],"throws":"RangeError"},
+    {"args":["1000"],"throws":"RangeError"},
+    {"args":[null],"throws":"RangeError"}
+  ]
+}

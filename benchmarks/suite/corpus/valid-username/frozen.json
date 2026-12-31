@@ -1,0 +1,30 @@
+{
+  "id": "valid-username",
+  "subset": "evaluation",
+  "export": "isValidUsername",
+  "spec": "isValidUsername(value) returns true only for a string of 3 to 16 characters that uses lowercase ASCII letters, digits and underscores, starts with a letter, does not end with an underscore and never has two underscores in a row. Every other value, including non-strings, returns false. Surrounding spaces are not removed.",
+  "visible": [
+    {"args":["alice"],"expected":true},
+    {"args":["bob_99"],"expected":true},
+    {"args":["9lives"],"expected":false},
+    {"args":["ab"],"expected":false}
+  ],
+  "holdout": [
+    {"args":["abc"],"expected":true},
+    {"args":["a234567890123456"],"expected":true},
+    {"args":["a2345678901234567"],"expected":false},
+    {"args":["al_"],"expected":false},
+    {"args":["_al"],"expected":false},
+    {"args":["a__b"],"expected":false},
+    {"args":["a_b_c"],"expected":true},
+    {"args":["Alice"],"expected":false},
+    {"args":["al ice"],"expected":false},
+    {"args":[" alice"],"expected":false},
+    {"args":["alice!"],"expected":false},
+    {"args":["alice\n"],"expected":false},
+    {"args":[""],"expected":false},
+    {"args":[null],"expected":false},
+    {"args":[123],"expected":false},
+    {"args":[["alice"]],"expected":false}
+  ]
+}

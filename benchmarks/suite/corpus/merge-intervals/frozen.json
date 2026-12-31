@@ -1,0 +1,23 @@
+{
+  "id": "merge-intervals",
+  "subset": "evaluation",
+  "export": "mergeIntervals",
+  "spec": "mergeIntervals(intervals) takes an array of [start, end] integer pairs with start <= end, in any order, and returns a new array covering the same points: sorted by start, with overlapping or touching intervals merged ([1,2] and [2,3] become [1,3]; [1,2] and [3,4] stay separate). It must not modify the input array or its pairs.",
+  "visible": [
+    {"args":[[[1,3],[2,4]]],"expected":[[1,4]]},
+    {"args":[[[1,2],[5,6]]],"expected":[[1,2],[5,6]]},
+    {"args":[[]],"expected":[]}
+  ],
+  "holdout": [
+    {"args":[[[1,2],[2,3]]],"expected":[[1,3]]},
+    {"args":[[[5,6],[1,2]]],"expected":[[1,2],[5,6]],"unchanged":true},
+    {"args":[[[1,10],[2,3]]],"expected":[[1,10]]},
+    {"args":[[[1,4],[2,3],[5,8]]],"expected":[[1,4],[5,8]]},
+    {"args":[[[3,3]]],"expected":[[3,3]]},
+    {"args":[[[1,1],[1,1]]],"expected":[[1,1]]},
+    {"args":[[[1,2],[3,4]]],"expected":[[1,2],[3,4]]},
+    {"args":[[[-5,-3],[-4,0]]],"expected":[[-5,0]]},
+    {"args":[[[8,9],[1,3],[2,6]]],"expected":[[1,6],[8,9]],"unchanged":true},
+    {"args":[[[2,5],[1,3]]],"expected":[[1,5]],"unchanged":true}
+  ]
+}

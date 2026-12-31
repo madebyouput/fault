@@ -1,0 +1,22 @@
+{
+  "id": "shipping-fee",
+  "subset": "development",
+  "export": "shippingFee",
+  "spec": "shippingFee(subtotalCents, express) returns the delivery fee in integer cents. subtotalCents is a nonnegative integer and express is a boolean. Standard delivery (express false) costs 500 for a subtotal below 5000 and is free from 5000 inclusive. Express delivery costs 1200 for every subtotal and is never free.",
+  "visible": [
+    {"args":[1200,false],"expected":500},
+    {"args":[8000,false],"expected":0},
+    {"args":[1200,true],"expected":1200},
+    {"args":[0,false],"expected":500}
+  ],
+  "holdout": [
+    {"args":[4999,false],"expected":500},
+    {"args":[5000,false],"expected":0},
+    {"args":[5001,false],"expected":0},
+    {"args":[4999,true],"expected":1200},
+    {"args":[5000,true],"expected":1200},
+    {"args":[12000,true],"expected":1200},
+    {"args":[1,false],"expected":500},
+    {"args":[100000,false],"expected":0}
+  ]
+}

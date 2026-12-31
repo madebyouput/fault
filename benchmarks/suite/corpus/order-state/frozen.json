@@ -1,0 +1,27 @@
+{
+  "id": "order-state",
+  "subset": "evaluation",
+  "export": "nextState",
+  "spec": "nextState(state, event) returns the order state after an event, or null when the event is not allowed. Allowed transitions: created+pay=paid, created+cancel=cancelled, paid+ship=shipped, paid+cancel=refunded, shipped+deliver=delivered, delivered+return=refunded. Every other combination, including unknown states or events, returns null.",
+  "visible": [
+    {"args":["created","pay"],"expected":"paid"},
+    {"args":["paid","ship"],"expected":"shipped"},
+    {"args":["shipped","deliver"],"expected":"delivered"},
+    {"args":["delivered","pay"],"expected":null}
+  ],
+  "holdout": [
+    {"args":["created","cancel"],"expected":"cancelled"},
+    {"args":["paid","cancel"],"expected":"refunded"},
+    {"args":["delivered","return"],"expected":"refunded"},
+    {"args":["shipped","cancel"],"expected":null},
+    {"args":["cancelled","pay"],"expected":null},
+    {"args":["refunded","return"],"expected":null},
+    {"args":["paid","pay"],"expected":null},
+    {"args":["created","ship"],"expected":null},
+    {"args":["shipped","return"],"expected":null},
+    {"args":["created","refund"],"expected":null},
+    {"args":["unknown","pay"],"expected":null},
+    {"args":["delivered","cancel"],"expected":null},
+    {"args":["paid","deliver"],"expected":null}
+  ]
+}
