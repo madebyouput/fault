@@ -1,33 +1,120 @@
 {
   "name": "fault",
   "displayName": "ouput fault_",
-  "description": "Inspect surviving mutations from a saved local run in Problems.",
-  "version": "0.1.0",
+  "description": "Run local verification and review surviving mutations, failing cases and replays with the ouput fault_ CLI.",
+  "version": "0.2.0",
   "publisher": "madebyouput",
   "license": "MIT",
-  "repository": "https://github.com/madebyouput/fault",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/madebyouput/fault.git",
+    "directory": "integrations/vscode"
+  },
+  "homepage": "https://github.com/madebyouput/fault#readme",
+  "bugs": {
+    "url": "https://github.com/madebyouput/fault/issues"
+  },
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#163DFF",
+    "theme": "dark"
+  },
+  "keywords": ["mutation testing", "regression", "verification", "replay", "testing"],
   "engines": {
     "vscode": "^1.90.0"
   },
   "main": "./extension.cjs",
-  "categories": [
-    "Testing"
-  ],
+  "categories": ["Testing"],
+  "extensionKind": ["workspace"],
   "capabilities": {
     "untrustedWorkspaces": {
-      "supported": false
+      "supported": false,
+      "description": "Every command runs the CLI installed in the workspace."
     },
     "virtualWorkspaces": {
-      "supported": false
+      "supported": false,
+      "description": "A local Git checkout and Node.js are required."
     }
   },
   "contributes": {
     "commands": [
       {
+        "command": "fault.doctor",
+        "category": "ouput fault_",
+        "title": "Check Installation"
+      },
+      {
+        "command": "fault.init",
+        "category": "ouput fault_",
+        "title": "Initialize Project…"
+      },
+      {
+        "command": "fault.verify",
+        "category": "ouput fault_",
+        "title": "Run Verification…"
+      },
+      {
         "command": "missedcase.inspect",
-        "title": "ouput fault_: Inspect Latest Report"
+        "category": "ouput fault_",
+        "title": "Inspect Latest Report"
+      },
+      {
+        "command": "fault.findings",
+        "category": "ouput fault_",
+        "title": "Show Findings"
+      },
+      {
+        "command": "fault.explain",
+        "category": "ouput fault_",
+        "title": "Explain Run…"
+      },
+      {
+        "command": "fault.replay",
+        "category": "ouput fault_",
+        "title": "Replay Run…"
+      },
+      {
+        "command": "fault.openReport",
+        "category": "ouput fault_",
+        "title": "Open Report as Public Evidence…"
+      },
+      {
+        "command": "fault.demo",
+        "category": "ouput fault_",
+        "title": "Run Demo"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "ouput fault_",
+      "properties": {
+        "fault.profile": {
+          "type": "string",
+          "enum": ["project", "quick", "standard", "deep", "local"],
+          "enumDescriptions": [
+            "Use the profile in the project configuration.",
+            "Small budget: 30 s, 3 mutations.",
+            "120 s, 12 mutations.",
+            "600 s, 64 mutations, 5 repetitions.",
+            "No mutations or generated inputs."
+          ],
+          "default": "project",
+          "description": "Budget profile for Run Verification. Limits in the project configuration still apply."
+        },
+        "fault.timeoutSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600,
+          "default": 0,
+          "description": "Time limit for Run Verification. 0 keeps the profile limit."
+        },
+        "fault.nodePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to Node.js 24.12 or later. Empty searches PATH."
+        }
+      }
+    }
   },
   "scripts": {
     "test": "node --test smoke.test.cjs"
