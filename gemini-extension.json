@@ -1,0 +1,5 @@
+{
+  "name": "fault",
+  "version": "0.1.0",
+  "description": "ouput fault_: check whether JavaScript or TypeScript tests catch a specific regression."
+}

@@ -1,5 +1,8 @@
 name: ouput fault_
 description: Check local regression evidence and expose a read-only job summary.
+branding:
+  icon: shield
+  color: gray-dark
 inputs:
   scan:
     description: Discover new named tests on trusted changes with the installed scan-capable CLI

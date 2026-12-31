@@ -24,6 +24,9 @@ jobs:
         node: ['24.24.0', '26.15.1']
         # Both macOS jobs use Intel while hosted ARM64 runners are not being assigned.
         include:
+          # The minimum version declared in package.json.
+          - os: ubuntu-latest
+            node: '24.12.0'
           - os: macos-26-intel
             node: '24.24.0'
           - os: macos-26-intel

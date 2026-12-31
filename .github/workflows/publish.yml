@@ -1,0 +1,66 @@
+name: Publish
+# Stages a tag on npm. A maintainer reviews and approves the stage with 2FA. See docs/releases/PROCESS.md.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.repository == 'madebyouput/fault'
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Require a release tag on main that matches the package version
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          test "$GITHUB_REF" = "refs/tags/v$version" || { echo "Run this workflow from the tag v$version."; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "The tag is not on main."; exit 1; }
+          node scripts/release-check.mjs
+      - name: Require a green Verify run on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow verify.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)"
+          test "$runs" -gt 0 || { echo "No successful Verify run for $GITHUB_SHA."; exit 1; }
+      - name: Refuse a version that is already published
+        run: |
+          set -euo pipefail
+          spec="$(node -p 'const p=require("./package.json"); p.name + "@" + p.version')"
+          if found="$(npm view "$spec" version 2>/dev/null)" && [ -n "$found" ]; then
+            echo "$spec is already on npm."; exit 1
+          fi
+      - run: npm install -g npm@12.2.3
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run verify
+      - run: npm run test:package
+      - name: Record the package checksum
+        run: |
+          set -euo pipefail
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" >/dev/null
+          { echo "## Package for ${GITHUB_REF_NAME}"; echo; echo "Commit \`$GITHUB_SHA\`"; echo '```'; (cd "$RUNNER_TEMP" && sha256sum ./*.tgz); echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Stage the release
+        run: npm stage publish --provenance --access public --ignore-scripts
+        env:
+          # First release only. Remove this block once trusted publishing is configured.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}

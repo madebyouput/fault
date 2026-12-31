@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fault",
+  "version": "0.1.0",
+  "description": "Check whether JavaScript or TypeScript tests catch a specific regression, inspect saved runs and replay them.",
+  "author": { "name": "Ouput", "url": "https://ouput.lat" },
+  "homepage": "https://github.com/madebyouput/fault#readme",
+  "repository": "https://github.com/madebyouput/fault",
+  "license": "MIT",
+  "keywords": ["testing", "mutation-testing", "regression-testing", "agent-skills"],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "ouput fault_",
+        "shortDescription": "Check what your tests miss",
+        "longDescription": "Guides an agent to verify that JavaScript or TypeScript tests distinguish a specific regression, using a locally installed ouput fault_ CLI in a trusted Git repository. Runs project tests with your permissions. Use only on trusted code.",
+        "developerName": "Ouput",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://github.com/madebyouput/fault",
+        "logo": "./brand/isotipo.png",
+        "composerIcon": "./brand/isotipo.png"
+      }
+    }
+  }
+}
