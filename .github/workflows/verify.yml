@@ -50,6 +50,12 @@ jobs:
         run: npm run verify
       - name: Exercise the packed CLI in an empty project
         run: npm run test:package
+      - name: Test the VS Code extension against the built CLI
+        if: matrix.node == '26.15.1'
+        run: npm test --prefix integrations/vscode
+      - name: Check documentation links and release metadata
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '26.15.1'
+        run: npm run docs:check && npm run release:check
       - name: Reproduce the synthetic benchmark without upstream code
         if: matrix.os == 'ubuntu-latest' && matrix.node == '26.15.1'
         run: node benchmarks/run.mjs --self-test

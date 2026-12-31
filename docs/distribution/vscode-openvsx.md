@@ -4,7 +4,7 @@ Access date: 2026-12-31. Extension source: `integrations/vscode/`.
 
 ## VS Code Marketplace
 
-**Verdict: ready after a publisher, an icon and a README edit.**
+**Verdict: ready after a publisher.**
 
 Sources:
 
@@ -15,29 +15,16 @@ Sources:
 
 | Requirement | Fault today |
 | --- | --- |
-| `name`, `version`, `publisher`, `engines.vscode` | `fault`, `0.1.0`, `madebyouput`, `^1.90.0` |
+| `name`, `version`, `publisher`, `engines.vscode` | `fault`, `0.2.0`, `madebyouput`, `^1.90.0` |
 | Publisher created with a Microsoft account. ID is permanent | Missing |
 | Extension name unique in the Marketplace | A search showed no extension named `fault` or `ouput fault_`. Not proof |
-| Icon at least 128x128, not SVG | Missing |
+| Icon at least 128x128, not SVG | Included |
 | README and CHANGELOG images over `https`, no untrusted SVG | No images |
-| At most 30 keywords | None yet |
+| At most 30 keywords | 5 |
 
-Packaging a copy with `@vscode/vsce@4.1.1` succeeded (6 files, 5.65 KB).
+The extension has its own version. `0.1.0` only existed in the repository, so the first public version is `0.2.0`.
 
-### Changes
-
-Copy `brand/isotipo.png` (1024x1024) to `integrations/vscode/icon.png`, then in that `package.json`:
-
-```json
-{
-  "icon": "icon.png",
-  "keywords": ["mutation-testing", "regression-testing", "testing"],
-  "homepage": "https://github.com/madebyouput/fault#readme",
-  "bugs": { "url": "https://github.com/madebyouput/fault/issues" }
-}
-```
-
-Replace the README's "Install from source" section with Marketplace install steps, and keep the note that `@madebyouput/fault` must be installed in the project.
+After publication, replace the README's "Install from source" section with Marketplace install steps, and keep the note that `@madebyouput/fault` must be installed in the project.
 
 ### Validate
 

@@ -58,7 +58,7 @@ Run Verification and Replay execute your tests, configuration and dependencies w
 Packaging downloads VSCE from npm. From `integrations/vscode`:
 
 ```sh
-npx --yes @vscode/vsce@3.6.2 package --no-dependencies --out fault.vsix
+npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out fault.vsix
 code --install-extension fault.vsix
 ```
 

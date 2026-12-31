@@ -50,6 +50,9 @@
     "schemas",
     "skills/missedcase",
     "examples/coupon.mjs",
+    "docs/getting-started.md",
+    "docs/FAQ.md",
+    "docs/ci.md",
     "docs/cli.md",
     "docs/matrix.md",
     "docs/regressions.md",
@@ -92,6 +95,7 @@
     "test:package": "node scripts/test-package.mjs",
     "verify": "npm run lint && npm run typecheck && npm run build && npm test",
     "demo:upstream": "node examples/coupon.mjs",
+    "docs:check": "node scripts/check-links.mjs",
     "release:check": "node scripts/release-check.mjs",
     "prepublishOnly": "npm run release:check && npm run verify && npm run test:package"
   },

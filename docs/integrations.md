@@ -81,4 +81,4 @@ The [MCP tool contract](https://modelcontextprotocol.io/specification/2025-06-18
 
 ## CI and editor
 
-The [GitHub action](ci.md) runs the installed CLI, writes the job summary and exposes `run-id` and `exit-code`. Set `enforce: 'true'` to fail on codes 1 and 2. Full artifacts require explicit opt-in. For [VS Code](../integrations/vscode/README.md), run a check with mutations first and select **ouput fault_: Inspect Latest Report** in a trusted local workspace. The extension skips stale locations and runs no tests.
+The [GitHub action](ci.md) runs the installed CLI, writes the job summary and exposes `run-id` and `exit-code`. Set `enforce: 'true'` to fail on codes 1 and 2. Full artifacts require explicit opt-in. The [VS Code extension](../integrations/vscode/README.md) runs checks and replays after you confirm, and shows survivors in the Problems panel. It starts nothing on its own, stays off in untrusted workspaces and skips stale locations.
