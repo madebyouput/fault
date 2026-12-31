@@ -10,6 +10,8 @@ const npm = (cwd, ...args) => {
   assert.ok(process.env.npm_execpath, "Run npm run test:package from the checkout.");
   return execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
     cwd, encoding: "utf8", windowsHide: true, timeout: 120000,
+    // npm publish --dry-run runs this script too, and passes its dry run down to the pack below.
+    env: { ...process.env, npm_config_dry_run: "false" },
   });
 };
 try {
