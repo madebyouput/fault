@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -48,12 +49,29 @@ const workerPath = fileURLToPath(
 );
 
 export function workerReadRoots() {
-  const libs = ["fast-check", "zod"].map((name) => {
+  const roots = new Set([dirname(workerPath)]);
+  const own = workerPath.lastIndexOf("node_modules");
+  for (const name of ["fast-check", "zod"]) {
     const path = fileURLToPath(import.meta.resolve(name));
     const end = path.lastIndexOf("node_modules");
-    return end < 0 ? dirname(path) : path.slice(0, end + "node_modules".length);
-  });
-  return [dirname(workerPath), ...libs];
+    if (end < 0) {
+      roots.add(dirname(path));
+      continue;
+    }
+    const modules = path.slice(0, end + "node_modules".length);
+    roots.add(modules);
+    // Isolated installs, such as pnpm, resolve each package through links between store
+    // directories. Grant the link beside this package and the targets of transitive links.
+    if (own >= 0) roots.add(join(workerPath.slice(0, own + "node_modules".length), name));
+    const manifest = join(modules, name, "package.json");
+    if (!existsSync(manifest)) continue;
+    const { dependencies = {} } = JSON.parse(readFileSync(manifest, "utf8"));
+    for (const dependency of Object.keys(dependencies)) {
+      const link = join(modules, dependency);
+      if (existsSync(link)) roots.add(realpathSync.native(link));
+    }
+  }
+  return [...roots];
 }
 
 // The built-in permission model limits accidental writes in pure probes. It is not a sandbox.

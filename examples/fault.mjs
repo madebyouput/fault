@@ -11,6 +11,8 @@ const say = (line = "") => {
   if (!json) console.log(line);
 };
 const started = Date.now();
+// Never pick up a git.exe from the current directory on Windows.
+process.env.NoDefaultCurrentDirectoryInExePath = "1";
 // A registered listener keeps Ctrl+C from skipping the cleanup below.
 process.once("SIGINT", () => {
   process.exitCode = 130;

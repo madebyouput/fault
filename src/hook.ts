@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, unlinkSync } from "node:fs";
+import { existsSync, lstatSync, unlinkSync } from "node:fs";
 import { limitsFor } from "./budget.js";
 import { loadConfig } from "./config.js";
 import { check } from "./engine.js";
@@ -42,14 +42,16 @@ function notice(r: Report) {
   ];
   if (failures.length)
     return {
-      systemMessage: `MissedCase ${r.id} reproduced a failure in ${failures.slice(0, 6).join(", ")}. Inspect the local evidence.${r.budget.partial ? " Some checks remain pending." : ""}`,
+      systemMessage: `ouput fault_ ${r.id} reproduced a failure in ${failures.slice(0, 6).join(", ")}. Inspect the local evidence.${r.budget.partial ? " Some checks remain pending." : ""}`,
     };
   if (r.exitCode !== 0 || r.budget.partial)
     return {
-      systemMessage: `MissedCase ${r.id} needs review. Inspect the local report for thresholds and pending work.`,
+      systemMessage: `ouput fault_ ${r.id} needs review. Inspect the local report for thresholds and pending work.`,
     };
   return {};
 }
+
+const staleLockMs = 10 * 60_000;
 
 /** A passive Stop notification. No session transcripts, tool instructions or model responses are retained. */
 export async function onStop(root: string, file: string, event: unknown) {
@@ -57,7 +59,10 @@ export async function onStop(root: string, file: string, event: unknown) {
   const lock = ".missedcase/hook.lock";
   const nonce = randomUUID();
   try {
-    if (existsSync(inside(root, lock))) return {};
+    const held = lstatSync(inside(root, lock), { throwIfNoEntry: false });
+    // A hook is bounded well below this. An older lock was left by a killed process.
+    if (held && Date.now() - held.mtimeMs < staleLockMs) return {};
+    if (held) unlinkSync(inside(root, lock));
     createFile(root, lock, nonce);
   } catch {
     return {};
@@ -91,7 +96,7 @@ export async function onStop(root: string, file: string, event: unknown) {
     return notice(r);
   } catch {
     return {
-      systemMessage: "MissedCase could not finish. Run missedcase doctor and review local setup.",
+      systemMessage: "ouput fault_ could not finish. Run fault doctor and review local setup.",
     };
   } finally {
     if (readText(root, lock, 128) === nonce) unlinkSync(inside(root, lock));

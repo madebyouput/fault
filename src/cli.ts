@@ -32,9 +32,9 @@ import { brief, reviewPlan } from "./review.js";
 import {
   assertPublicData,
   inside,
+  installedManifest,
   projectFile,
   publicMessage,
-  readJson,
   saveLocal,
 } from "./safety.js";
 import { scanPlan } from "./scan.js";
@@ -263,7 +263,7 @@ function doctor(root: string, file: string) {
   });
   inspect("Git", () => {
     if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
-      throw new Error("Run MissedCase at the repository root.");
+      throw new Error("Run Fault at the repository root.");
     return `${git(root, ["--version"]).toString().trim()} · ${revision(root, "HEAD").slice(0, 12)}`;
   });
   let c: ReturnType<typeof loadConfig> | undefined;
@@ -291,8 +291,7 @@ function doctor(root: string, file: string) {
       });
     if (c.suite?.runner === "jest" || c.cases.some((t) => "runner" in t && t.runner === "jest"))
       inspect("Jest", () => {
-        const path = "node_modules/jest/package.json";
-        const pkg = existsSync(inside(root, path)) ? readJson(root, path) : null;
+        const pkg = installedManifest(root, "jest");
         if (
           !pkg ||
           typeof pkg !== "object" ||
@@ -307,9 +306,7 @@ function doctor(root: string, file: string) {
       });
     if (c.suite?.runner === "vitest" || c.cases.some((c) => "runner" in c && c.runner === "vitest"))
       inspect("Vitest", () => {
-        if (!existsSync(inside(root, "node_modules/vitest/package.json")))
-          throw new Error("Install Vitest 5 locally before running this suite.");
-        const v = readJson(root, "node_modules/vitest/package.json");
+        const v = installedManifest(root, "vitest");
         if (
           !v ||
           typeof v !== "object" ||
@@ -536,7 +533,7 @@ async function cli(args: string[]) {
       if (v.json) print({ file, config });
       else
         console.log(
-          `Created ${file} for ${config.suite.runner}. Review the selected test files, then run missedcase doctor.`,
+          `Created ${file} for ${config.suite.runner}. Review the selected test files, then run fault doctor.`,
         );
       return 0;
     }

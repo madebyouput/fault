@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -43,6 +43,28 @@ try {
   assert.equal(result.wrongAnswerKey, "inconclusive");
   assert.equal(result.regression.replayMatched, true);
   console.log(`Installed demo completed in ${result.seconds}s`);
+
+  // Isolated installs, as in pnpm, link every dependency. Property checks load fast-check in a restricted worker.
+  const linked = join(dir, "linked project");
+  mkdirSync(linked);
+  writeFileSync(join(linked, "package.json"), JSON.stringify({ private: true, type: "module" }));
+  npm(linked, "install", "--install-strategy=linked", "--ignore-scripts", "--no-fund", "--no-audit", "../local.tgz");
+  writeFileSync(join(linked, "half.mjs"), "export const half = n => Math.floor(n / 2);\n");
+  writeFileSync(join(linked, "missedcase.json"), JSON.stringify({
+    version: 1, dependencies: "none",
+    properties: [{ id: "P1", criterion: "Half never exceeds the input.", module: "half.mjs", export: "half",
+      generators: [{ kind: "integer", min: 0, max: 20 }], checks: [{ kind: "range", min: 0, max: { arg: 0 } }] }],
+  }));
+  const git = (...args) => execFileSync("git", ["-c", "core.hooksPath=none", "-c", "commit.gpgSign=false",
+    "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...args], { cwd: linked, windowsHide: true });
+  git("init", "--quiet");
+  git("add", "half.mjs", "missedcase.json");
+  git("commit", "-qm", "Fixture");
+  const check = JSON.parse(execFileSync(process.execPath, [
+    join(realpathSync(join(linked, "node_modules", plan.name)), "dist", "cli.js"), "check", "--json",
+  ], { cwd: linked, encoding: "utf8", windowsHide: true, timeout: 120000 }));
+  assert.equal(check.properties[0].verdict, "passed");
+  console.log("Linked install checked a property");
   console.log(pack.filename, pack.files.length, "files", pack.integrity);
 } finally {
   rmSync(dir, { recursive: true, force: true, maxRetries: 4 });

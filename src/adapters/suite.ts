@@ -65,7 +65,9 @@ function command(
   const ext = import.meta.url.endsWith(".ts") ? "ts" : "js";
   const reporter = new URL(`./${runner}-reporter.${ext}`, import.meta.url);
   if (runner === "node") {
-    return ["--test", "--test-concurrency=1", `--test-reporter=${reporter.href}`, "--", ...files];
+    // node --test reads file arguments as glob patterns. Keep routes such as [id] literal.
+    const literal = files.map((file) => file.replaceAll("[", "[[]"));
+    return ["--test", "--test-concurrency=1", `--test-reporter=${reporter.href}`, "--", ...literal];
   }
   if (runner === "jest") {
     const root = join(cwd, "node_modules", "jest");

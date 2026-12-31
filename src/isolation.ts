@@ -18,6 +18,38 @@ import { inside, portable } from "./safety.js";
 export type Overlay = ReadonlyMap<string, Buffer | string>;
 export type Dependencies = "none" | "local";
 
+const copies = new Set<string>();
+const running = new Set<number>();
+const signals = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 } as const;
+
+function discard(folder: string) {
+  copies.delete(folder);
+  try {
+    // Node removes a directory symlink itself. The original dependency tree is never a cleanup target.
+    rmSync(folder, { recursive: true, force: true, maxRetries: 4, retryDelay: 75 });
+  } catch {
+    process.stderr.write(
+      `ouput fault_  Could not remove the temporary copy ${folder}. A test may have left a process running.\n`,
+    );
+  }
+}
+
+function interrupt(signal: NodeJS.Signals) {
+  for (const pid of running) stopGroup(pid);
+  for (const folder of [...copies]) discard(folder);
+  process.exit(signals[signal as keyof typeof signals] ?? 1);
+}
+
+/** Listen only while copies exist, so other commands keep the default signal behavior. */
+function track(folder: string) {
+  if (!copies.size) for (const signal of Object.keys(signals)) process.on(signal, interrupt);
+  copies.add(folder);
+}
+function release(folder: string) {
+  discard(folder);
+  if (!copies.size) for (const signal of Object.keys(signals)) process.off(signal, interrupt);
+}
+
 export async function withCopy<T>(
   root: string,
   snapshot: Snapshot,
@@ -29,8 +61,9 @@ export async function withCopy<T>(
   // Permission grants and test discovery must refer to that same directory.
   const folder = mkdtempSync(join(realpathSync.native(tmpdir()), "missedcase-"));
   const cwd = join(folder, "project");
-  mkdirSync(cwd, { mode: 0o700 });
+  track(folder);
   try {
+    mkdirSync(cwd, { mode: 0o700 });
     const dirs = new Set([cwd]);
     for (const [name, content] of new Map<string, string | Buffer>([
       ...snapshot.files,
@@ -54,8 +87,7 @@ export async function withCopy<T>(
     }
     return await action(cwd);
   } finally {
-    // Node removes a directory symlink itself. The original dependency tree is never a cleanup target.
-    rmSync(folder, { recursive: true, force: true, maxRetries: 4, retryDelay: 75 });
+    release(folder);
   }
 }
 
@@ -140,6 +172,8 @@ export function runNode(
       shell: false,
       stdio: ["pipe", "pipe", "pipe"],
     });
+    const pid = child.pid;
+    if (pid) running.add(pid);
     let timedOut = false,
       overflow = false;
     const stdout: Buffer[] = [],
@@ -176,6 +210,7 @@ export function runNode(
     });
     child.on("close", (code) => {
       clearTimeout(timer);
+      if (pid) running.delete(pid);
       if (overflow) {
         budget.defer("adapter output exceeded 1 MiB");
         resolve(failed);

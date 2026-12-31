@@ -9,6 +9,9 @@ const fullHash = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const oversized =
   "Snapshot exceeds 20,000 files or 128 MiB. Select a smaller checkout and exclude generated artifacts.";
 
+// Windows would run a git.exe planted in the candidate checkout before the one on PATH.
+process.env.NoDefaultCurrentDirectoryInExePath = "1";
+
 export function git(root: string, args: string[], input?: string, acceptable = [0]): Buffer {
   const result = spawnSync(
     "git",
@@ -199,7 +202,7 @@ export function snapshots(
   options: { base?: string | undefined; head?: string | undefined; worktree: boolean },
 ): Pair {
   if (git(root, ["rev-parse", "--show-prefix"]).toString().trim())
-    throw new Error("Run MissedCase at the Git repository root.");
+    throw new Error("Run Fault at the Git repository root.");
   if (options.worktree && options.head && options.head !== "HEAD")
     throw new Error("Choose either --worktree or --head. A working snapshot starts at HEAD.");
   const head = revision(root, options.head ?? "HEAD");

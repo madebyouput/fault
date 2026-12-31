@@ -148,9 +148,7 @@ export function loadConfig(root: string, file = configFile): Config {
   if (!projectFile(file) || !file.endsWith(".json"))
     throw new Error("Choose a relative project JSON file for --config.");
   if (!existsSync(inside(root, file)))
-    throw new Error(
-      `No ${file} found. Run missedcase init or pass --config with an existing file.`,
-    );
+    throw new Error(`No ${file} found. Run fault init or pass --config with an existing file.`);
   const value = readJson(root, file);
   assertPublicData(value);
   const result = configSchema.safeParse(value);
