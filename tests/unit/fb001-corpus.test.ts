@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 
 const suite = (file: string) => new URL(`../../benchmarks/suite/${file}`, import.meta.url).href;
@@ -41,5 +42,14 @@ describe("FB-001 corpus", () => {
       blockedFaulty: 2,
       blockedControls: 2,
     });
+  });
+});
+
+describe("FB-001 published results", () => {
+  test("recomputes the summary from the recorded candidates", () => {
+    const result = JSON.parse(readFileSync(new URL(suite("results.json")), "utf8"));
+    expect(result.frozenSha256).toBe(verifyFrozen());
+    for (const [arm, summary] of Object.entries<Record<string, unknown>>(result.summary))
+      expect(score(result.candidates, arm)).toEqual(summary.all);
   });
 });
