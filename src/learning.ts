@@ -3,7 +3,7 @@ import { isBuiltin } from "node:module";
 import { posix } from "node:path";
 import ts from "typescript";
 import { z } from "zod";
-import { type Config, configFile, loadConfig, matches } from "./config.js";
+import { type Config, configFile, loadConfig } from "./config.js";
 import { fileSchema, idSchema, verdictSchema } from "./contracts.js";
 import { committed, commonBase, type Pair, revision, type Snapshot, working } from "./git.js";
 import { candidateSchema } from "./mutation/operators.js";
@@ -18,6 +18,7 @@ import {
   readJson,
   saveLocal,
 } from "./safety.js";
+import { selectedTests } from "./selection.js";
 
 const sha = z.string().regex(/^[a-f0-9]{64}$/);
 const count = z.int().nonnegative();
@@ -308,9 +309,7 @@ function invalidated(
   const suiteSha = !suite
     ? null
     : suitePin(
-        suite.runner === "probe"
-          ? probeModules(suite)
-          : [...head.files.keys()].filter((f) => matches(f, suite.files)).sort(),
+        suite.runner === "probe" ? probeModules(suite) : selectedTests(head.files, suite),
         pin,
       );
   const ancestors = new Map<string, boolean>();

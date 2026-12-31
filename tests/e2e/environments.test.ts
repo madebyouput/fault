@@ -275,7 +275,7 @@ it("does not pass while tests outside the selection are left out", () => {
   // A list written by hand can be a deliberate subset. An exclusion settles the question.
   r.commit(config({ suite: { runner: "node", files: ["test/ok.test.mjs"] } }));
   expect(run()).toMatchObject({ status: 0, text: expect.stringMatching(/Warning .*cart\.mjs/) });
-  r.commit(config({ suite: { runner: "node", files: shared }, exclude: ["test/cart.mjs"] }));
+  r.commit(config({ suite: { runner: "node", files: [...shared, "!test/cart.mjs"] } }));
   expect(run()).toMatchObject({ status: 0, text: expect.not.stringMatching(/Warning|Partial/) });
 });
 

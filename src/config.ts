@@ -6,7 +6,7 @@ import { caseSchema, fileSchema, idSchema, probeSchema } from "./contracts.js";
 import { requireRoot, validRef, working } from "./git.js";
 import { propertySchema } from "./properties.js";
 import { assertPublicData, createFile, digest, inside, projectFile, readJson } from "./safety.js";
-import { unselectedTests } from "./selection.js";
+import { select } from "./selection.js";
 import { visualSchema } from "./visual.js";
 
 export const configFile = "missedcase.json";
@@ -203,8 +203,8 @@ export function init(root: string, file = configFile) {
     // An oversized or unportable checkout is reported by the first check.
   }
   // Name the tests that only this project's layout reveals, such as test/cart.js.
-  const extra = unselectedTests(files, runner, globs)
-    .map((file) => file.replaceAll("[", "[[]"))
+  const extra = select(files, runner, globs)
+    .missed.map((file) => file.replaceAll("[", "[[]"))
     .slice(0, 64 - globs.length);
   const config = {
     version: 1,
@@ -215,6 +215,10 @@ export function init(root: string, file = configFile) {
   return config;
 }
 
+/** A pattern that starts with ! leaves files out. */
 export function matches(file: string, globs: string[]): boolean {
-  return globs.some((pattern) => matchesGlob(file, pattern));
+  return (
+    globs.some((pattern) => !pattern.startsWith("!") && matchesGlob(file, pattern)) &&
+    !globs.some((pattern) => pattern.startsWith("!") && matchesGlob(file, pattern.slice(1)))
+  );
 }

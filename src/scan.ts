@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
 import { posix } from "node:path";
 import ts from "typescript";
-import { configSchema, defaultGlobs, detectRunner, loadConfig, matches } from "./config.js";
+import { configSchema, defaultGlobs, detectRunner, loadConfig } from "./config.js";
 import type { Named } from "./contracts.js";
 import type { Options } from "./engine.js";
 import { type Pair, snapshots } from "./git.js";
 import { assertPublicData, digest, inside } from "./safety.js";
+import { select } from "./selection.js";
 
 function inspect(file: string, bytes: Buffer) {
   const tree = ts.createSourceFile(file, bytes.toString(), ts.ScriptTarget.Latest, false);
@@ -49,7 +50,7 @@ function inspect(file: string, bytes: Buffer) {
 }
 export function discover(pair: Pair, globs: string[], runner: Named["runner"]) {
   const { head, base } = pair;
-  const files = [...head.files.keys()].filter((f) => matches(f, globs)).sort();
+  const { files } = select(head.files, runner, globs);
   const cases: Named[] = [];
   const notes: string[] = [];
   if (!base) return { cases, notes: ["No base revision. Running the candidate suite only."] };

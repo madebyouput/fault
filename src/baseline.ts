@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { type SuiteOutcome, suiteOutcomeSchema } from "./adapters/suite.js";
-import { matches, type Suite } from "./config.js";
+import type { Suite } from "./config.js";
 import { agrees } from "./contracts.js";
 import type { Overlay } from "./isolation.js";
 import { digest, hash } from "./safety.js";
+import { selectedTests } from "./selection.js";
 import type { Session } from "./session.js";
 
 export const baselineSchema = z.strictObject({
@@ -18,9 +19,7 @@ export type Baseline = z.infer<typeof baselineSchema>;
 
 export function suiteFiles(s: Session, suite: Suite): string[] {
   if (suite.runner === "probe") return [];
-  return Array.from(s.pair.head.files.keys())
-    .filter((f) => matches(f, suite.files))
-    .sort();
+  return selectedTests(s.pair.head.files, suite);
 }
 
 export async function observeSuite(

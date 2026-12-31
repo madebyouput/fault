@@ -20,6 +20,7 @@ const counts = {
 const frameSchema = z.strictObject({
   ...counts,
   files: fingerprint,
+  reported: z.array(fingerprint),
   discovery: fingerprint,
   errors: z.int().nonnegative(),
   matches: z.array(z.enum(["passed", "failed", "skipped", "error"])),
@@ -170,8 +171,12 @@ export async function runSuite(
     return problem("Suite timed out. Narrow its scope or increase the timeout.", "timeout");
   const frame = decode(result.stdout);
   if (!frame || frame.files !== digest([...files].sort())) {
+    const silent = files.filter((file) => !frame?.reported.includes(hash(file)));
+    const names = `${silent.slice(0, 3).join(", ")}${silent.length > 3 ? ` and ${silent.length - 3} more` : ""}`;
     return problem(
-      "Incomplete test discovery. Check file filters, runner setup and module imports.",
+      frame && silent.length
+        ? `Incomplete test discovery. No tests reported from ${names}. Check their imports and the runner's filters, or leave them out of suite.files with "!${silent[0]}".`
+        : "Incomplete test discovery. Check file filters, runner setup and module imports.",
     );
   }
   const { total, passed, skipped, failedTests, matches, errors } = frame;

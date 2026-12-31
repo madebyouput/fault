@@ -113,9 +113,16 @@ export type Snapshot = {
   omitted: number;
   /** Paths behind `omitted`. Reports keep the count and name only affected tests and sources. */
   dropped?: string[];
+  /** The links and submodules among them. */
+  links?: string[];
 };
 
-function summarize(commit: string, files: Map<string, Buffer>, dropped: string[]): Snapshot {
+function summarize(
+  commit: string,
+  files: Map<string, Buffer>,
+  dropped: string[],
+  links: string[],
+): Snapshot {
   const entries = Array.from(files.keys())
     .sort()
     .map((file) => [file, hash(files.get(file) ?? "")] as const);
@@ -133,6 +140,7 @@ function summarize(commit: string, files: Map<string, Buffer>, dropped: string[]
     locks,
     omitted: dropped.length,
     dropped,
+    links,
   };
 }
 
@@ -153,6 +161,7 @@ export function committed(root: string, commit: string): Snapshot {
   const blobs: { file: string; oid: string }[] = [];
   const seen = new Set<string>();
   const dropped: string[] = [];
+  const links: string[] = [];
   for (const record of records) {
     if (!record) continue;
     const tab = record.indexOf("\t");
@@ -160,6 +169,7 @@ export function committed(root: string, commit: string): Snapshot {
     const [mode, type, oid] = record.slice(0, tab).split(" ");
     if (excluded(file) || mode === "120000" || type !== "blob") {
       dropped.push(file);
+      if (!excluded(file)) links.push(file);
       continue;
     }
     if (!oid || !fullHash.test(oid))
@@ -169,7 +179,7 @@ export function committed(root: string, commit: string): Snapshot {
   }
   if (blobs.length > maxFiles) throw new Error(oversized);
   const files = new Map<string, Buffer>();
-  if (blobs.length === 0) return summarize(commit, files, dropped);
+  if (blobs.length === 0) return summarize(commit, files, dropped, links);
   const data = git(root, ["cat-file", "--batch"], `${blobs.map(({ oid }) => oid).join("\n")}\n`);
   let pos = 0;
   for (const { file, oid } of blobs) {
@@ -191,7 +201,7 @@ export function committed(root: string, commit: string): Snapshot {
     pos += size + 1;
     if (pos > maxBytes) throw new Error(oversized);
   }
-  return summarize(commit, files, dropped);
+  return summarize(commit, files, dropped, links);
 }
 
 /** Explicitly selected working files. Untracked, non-ignored files participate in the fingerprint. */
@@ -202,6 +212,7 @@ export function working(root: string, commit: string): Snapshot {
   const files = new Map<string, Buffer>();
   const seen = new Set<string>();
   const dropped: string[] = [];
+  const links: string[] = [];
   let bytes = 0;
   for (const file of names) {
     if (!file || file.startsWith(".missedcase/")) continue;
@@ -213,14 +224,17 @@ export function working(root: string, commit: string): Snapshot {
     const path = inside(root, file);
     const stat = lstatSync(path, { throwIfNoEntry: false });
     if (!stat?.isFile()) {
-      if (stat) dropped.push(file);
+      if (stat) {
+        dropped.push(file);
+        links.push(file);
+      }
       continue;
     }
     bytes += stat.size;
     if (bytes > maxBytes || files.size >= maxFiles) throw new Error(oversized);
     files.set(file, readFileSync(path));
   }
-  return summarize(commit, files, dropped);
+  return summarize(commit, files, dropped, links);
 }
 
 export interface Pair {

@@ -36,9 +36,15 @@ export class Summary {
     else this[state]++;
   }
 
+  /** Digests of the files that reported tests. */
+  get reported() {
+    return this.files.map((file) => sha(local(file)));
+  }
+
   encode() {
     const frame = {
       ...this,
+      reported: this.reported,
       discovery: sha(JSON.stringify(this.#discovered.sort())),
       files: sha(JSON.stringify(this.files.map(local).sort())),
       failedTests: this.failedTests.sort(),

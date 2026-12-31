@@ -19,7 +19,7 @@ The check could not finish reliably. Common causes are a control that failed, an
 Some work did not finish, so Fault does not call the check complete. The `Partial` line says what is missing. A common cause is a file with more mutations than the default limit of 12. Check only your change with `--diff`, or raise `--max-mutants`.
 
 **Fault says that tests are outside `suite.files`.**
-Those files register tests that Fault would not run, so it reports them instead of passing without them. Add them to `suite.files`. If they belong to another runner, add them to `exclude`.
+Those files register tests that Fault would not run, so it reports them instead of passing without them. Add them to `suite.files`, or leave them out there with a pattern such as `"!e2e/**"`.
 
 **What does `--diff` compare with?**
 The commit's parent, or the common ancestor with `--base`. A repository's first commit has no parent, so the check covers every file.

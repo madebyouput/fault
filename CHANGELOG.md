@@ -30,12 +30,12 @@ First public release. A fork of [MissedCase 1.3.1](https://github.com/DevModee/m
 - On Windows, a `git.exe` inside the checked repository can no longer run in place of Git.
 - Vitest and Jest projects installed with pnpm or npm's linked strategy work, and so do property checks there.
 - A check loads workspace packages and `file:` folders from the commit with npm, pnpm and Yarn, also when an installed package imports them. Before, it could use the working files or an old copy and pass a broken commit.
-- A check no longer passes when it leaves out a test. Tests outside the default `suite.files`, or in a folder that snapshots skip, make it incomplete. With your own file list you get a warning. See [FD-007](https://github.com/madebyouput/fault/blob/main/docs/decisions/FD-007-unselected-tests.md).
+- A check names the tests it does not run instead of passing in silence. With the default `suite.files` it ends as incomplete. A pattern that starts with `!` leaves files out. See [FD-007](https://github.com/madebyouput/fault/blob/main/docs/decisions/FD-007-unselected-tests.md).
 - `fault init` includes Jest's `__tests__` folders, `-test` or `_test` names for `node:test`, and any other file that registers tests. It stops outside the repository root, and errors say when the folder is not a repository or has no commits.
 - A mutation that makes a test throw counts as detected. Before, one such mutation left a correct change as incomplete with exit code 2.
 - `node:test` files under bracketed directories such as `app/[id]/` are found.
 - Interrupting a check stops its test processes and removes its temporary copies. A process left behind by a test no longer discards the result.
-- `fault evaluate` rejects repeated keys and integers that JSON would round in the answer key.
+- `fault evaluate` rejects repeated keys and numbers that JSON would round in the answer key.
 - A hook lock left by a killed process expires after ten minutes.
 - The GitHub Action prints the verifier's own error message.
 
