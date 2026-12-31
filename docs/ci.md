@@ -2,7 +2,7 @@
 
 The [Verify workflow](../.github/workflows/verify.yml) runs tests across operating systems, installs the archive on Node 24 and 26 and exercises the [composite action](../action.yml). Its evidence job checks the portable path contract in [missedcase.json](../missedcase.json). The job summary identifies the revision, run ID and observed results. A commit with no applicable operators has no mutation score. This action handles public checks. Run [independent evaluation](VERIFICATION.md) on a separate evaluator-controlled runner.
 
-The macOS matrix runs Node 24 on Apple Silicon and Node 26 on Intel to avoid relying on a single hosted runner pool. Both run the same verification and package tests. A successful Intel run covers Node 26 on macOS x64. It leaves Node 26 on ARM64 unverified.
+Both macOS jobs, Node 24 and Node 26, run on Intel and execute the same verification and package tests. Node 24 ran on Apple Silicon until 30 December 2026, when hosted ARM64 runners stopped being assigned. A successful run covers macOS x64. It leaves macOS ARM64 unverified.
 
 ## Rattle on Linux
 
