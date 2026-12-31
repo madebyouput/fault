@@ -68,6 +68,29 @@ function installed(folder: string) {
   );
 }
 
+/** Folders that pnpm and Yarn recorded as the source of an installed copy, by location or name. */
+function recorded(root: string) {
+  const places = new Map<string, string>();
+  const names = new Map<string, string>();
+  const read = (...path: string[]) => {
+    const file = join(root, "node_modules", ...path);
+    return existsSync(file) ? readFileSync(file, "utf8") : "";
+  };
+  const inRoot = (path: string) => !isAbsolute(path) && path.split(sep)[0] !== "..";
+  for (const [, name = "", path = ""] of read(".pnpm", "lock.yaml").matchAll(
+    /^ {2}'?((?:@[^\s@/]+\/)?[^\s@/]+)@file:.*\r?\n {4}resolution: \{directory: '?([^,'}]+)/gm,
+  ))
+    if (inRoot(join(path))) names.set(join(name), join(path));
+  for (const [, name = "", path = "", list = ""] of read(".yarn-state.yml").matchAll(
+    /^"((?:@[^\s@/]+\/)?[^\s@/]+)@(?:file|portal|link):([^"#:]*)[^"]*":\r?\n {2}locations:\r?\n((?: {4}- .*\r?\n)+)/gm,
+  )) {
+    if (/\.(?:tgz|tar|tar\.gz)$/i.test(path) || path.startsWith("/")) continue;
+    for (const [, place = ""] of list.matchAll(/"([^"]+)"/g))
+      places.set(join(root, place), join(name));
+  }
+  return { places, names };
+}
+
 const direct = (folder: string) =>
   installed(folder)
     .filter(({ name, usable }) => usable && existsSync(join(folder, name)))
@@ -162,7 +185,7 @@ function shareModules(root: string, cwd: string, files: ReadonlyMap<string, unkn
     for (const local of owners)
       for (const [name, value] of requirements(manifests.get(local) ?? {})) {
         const spec = String(value);
-        const path = /^(?:file|link|portal):(.+)$/.exec(spec)?.[1];
+        const path = /^(?:(?:file|link|portal):|(?=\.{1,2}\/))(.+)$/.exec(spec)?.[1];
         // Its folder comes from the package name. Without one, this revision lacks the package.
         if (spec.startsWith("workspace:"))
           result.set(join(name), named.get(join(name)) ?? join(".missedcase-missing", name));
@@ -186,16 +209,27 @@ function shareModules(root: string, cwd: string, files: ReadonlyMap<string, unkn
     const local = relative(root, real);
     const outside = isAbsolute(local) || local.split(sep)[0] === "..";
     if (!outside && !local.split(sep).includes("node_modules")) return local || ".";
-    // pnpm copies `file:` and injected workspace packages into a store entry named after the path.
-    if (/[\\/][^\\/]+@file\+[^\\/]+[\\/]node_modules[\\/]/.test(real))
-      return anywhere.get(name) ?? named.get(name);
+    const known = () => records.names.get(name) ?? anywhere.get(name) ?? named.get(name);
+    // Yarn can place a copy beside registry packages. Its own record tells them apart.
+    if (records.places.has(join(folder, name))) return known() ?? join(".missedcase-missing", name);
+    // Store entries carry a version for registry packages, and a path or a cut name for copies.
+    const entry = /[\\/]\.pnpm[\\/]([^\\/]+)[\\/]node_modules[\\/]/.exec(real)?.[1];
+    if (entry) {
+      const version = entry.startsWith("@") ? entry.slice(1).split("@")[1] : entry.split("@")[1];
+      return /^\d/.test(version ?? "") ? undefined : known();
+    }
+    if (/[\\/]\.store[\\/][^\\/]+-(?:file|portal)-[^\\/]+[\\/]package$/.test(real)) return known();
+    if (records.names.has(name)) return records.names.get(name);
     return own.get(folder)?.get(name);
   }
 
+  const records = recorded(root);
   const near = [...own.keys()].flatMap((folder) => direct(folder));
-  // A project without folder dependencies has nothing to redirect, so skip reading every package.
+  // A project with one package has nothing to redirect, so skip reading every package.
   const { needs, links }: Graph =
-    anywhere.size || near.some(({ folder, name }) => origin(folder, name))
+    anywhere.size ||
+    [...named.values()].some((local) => local !== ".") ||
+    near.some(({ folder, name }) => origin(folder, name))
       ? graph([...own.keys()])
       : { needs: new Map(), links: near };
   const locals = new Set<string>();
